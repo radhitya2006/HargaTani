@@ -116,9 +116,9 @@
         @if ($featuredProducts->isEmpty())
             <p class="ht-intro">Belum ada hasil panen yang diterbitkan.</p>
         @else
-            <div class="ht-grid ht-market-grid ht-home-cards">
+            <div class="ht-grid ht-market-grid">
                 @foreach ($featuredProducts as $product)
-                    <x-catalog.product-card :$product />
+                    <x-catalog.product-card :$product animate-hover />
                 @endforeach
             </div>
         @endif

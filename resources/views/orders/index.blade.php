@@ -1,14 +1,6 @@
-@php($title = $isFarmer ? 'Pesanan Masuk' : 'Pesanan Saya')
-
-<x-layouts::app :title="$title">
+<x-layouts::app title="Pesanan Masuk">
     <div class="space-y-6">
-        <x-ui.page-heading :title="$title">
-            @unless ($isFarmer)
-                <x-slot:actions>
-                    <flux:button icon="shopping-bag" :href="route('catalog.index')">Jelajahi Hasil Panen</flux:button>
-                </x-slot:actions>
-            @endunless
-        </x-ui.page-heading>
+        <x-ui.page-heading title="Pesanan Masuk" />
 
         @if ($orders->isEmpty())
             <x-ui.panel class="max-w-form">
@@ -16,7 +8,7 @@
                     <p class="text-ink-muted">Halaman ini kosong.</p>
                     <flux:button class="mt-3" :href="route('orders.index')">Kembali ke halaman pertama</flux:button>
                 @else
-                    <p class="text-ink-muted">{{ $isFarmer ? 'Belum ada pesanan masuk.' : 'Anda belum membuat pesanan.' }}</p>
+                    <p class="text-ink-muted">Belum ada pesanan masuk.</p>
                 @endif
             </x-ui.panel>
         @else
@@ -30,7 +22,7 @@
                             </div>
                             <div class="space-y-1">
                                 <h2 class="text-lg font-semibold break-words">{{ $order->product->name }}</h2>
-                                <p class="break-words text-ink-muted">{{ ($isFarmer ? $order->buyer?->name : $order->farmer?->name) ?? 'Akun dihapus' }}</p>
+                                <p class="break-words text-ink-muted">{{ $order->buyer?->name ?? 'Akun dihapus' }}</p>
                                 <p class="text-sm font-semibold tabular-nums">
                                     {{ str_replace('.', ',', $order->quantity_kg) }} kg · {{ $order->formattedTotal() }}
                                 </p>

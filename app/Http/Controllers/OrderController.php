@@ -20,13 +20,33 @@ final class OrderController extends Controller
     {
         Gate::authorize('viewAny', Order::class);
         $user = $request->user();
-        $isFarmer = $user->role === Role::Petani;
-        $party = $isFarmer ? 'buyer' : 'farmer';
 
-        return view('orders.index', [
-            'orders' => Order::query()->where($isFarmer ? 'farmer_id' : 'buyer_id', $user->id)
-                ->with(['product:id,name', $party.':id,name'])->latest('id')->paginate(12),
-            'isFarmer' => $isFarmer,
+        if ($user->role === Role::Petani) {
+            return view('orders.index', [
+                'orders' => Order::query()->where('farmer_id', $user->id)
+                    ->with(['product:id,name', 'buyer:id,name'])->latest('id')->paginate(12),
+            ]);
+        }
+
+        $requestedStatus = $request->query('status');
+        $status = is_string($requestedStatus) ? OrderStatus::tryFrom(strtolower($requestedStatus)) : null;
+        $ownedOrders = Order::query()->where('buyer_id', $user->id);
+        $filteredOrders = clone $ownedOrders;
+
+        if ($status !== null) {
+            $filteredOrders->where('status', $status);
+        }
+
+        $statusQuery = $status ? ['status' => $status->value] : [];
+        $orders = $filteredOrders->with(['product:id,name', 'farmer:id,name'])->latest('id')->paginate(12)->appends($statusQuery);
+        $publicPhotoIds = $orders->isEmpty() ? [] : Product::query()->published()
+            ->whereKey($orders->getCollection()->pluck('product_id')->all())->pluck('id')->all();
+
+        return view('orders.buyer-index', [
+            'orders' => $orders,
+            'status' => $status,
+            'hasOrders' => $orders->total() > 0 || ($status !== null && $ownedOrders->exists()),
+            'publicPhotoIds' => $publicPhotoIds,
         ]);
     }
 
@@ -34,6 +54,7 @@ final class OrderController extends Controller
     {
         Gate::authorize('create', Order::class);
         $listing = Product::query()->published()->with('farmer:id,name,district')->whereKey($product->id)->firstOrFail();
+
         return view('orders.create', ['product' => $listing]);
     }
 

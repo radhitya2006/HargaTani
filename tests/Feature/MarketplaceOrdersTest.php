@@ -127,6 +127,46 @@ final class MarketplaceOrdersTest extends TestCase
         $this->assertSame(30001, $order->total_price);
     }
 
+    public function test_buyer_order_filters_are_private_and_preserved_across_pages(): void
+    {
+        $pending = $this->place();
+        $accepted = [];
+        foreach (range(1, 13) as $number) {
+            $order = $pending->replicate()->forceFill([
+                'status' => OrderStatus::Accepted,
+                'submission_token' => (string) Str::uuid(),
+            ]);
+            $order->saveOrFail();
+            $accepted[$number] = $order;
+        }
+        $otherBuyerOrder = $accepted[1]->replicate()->forceFill([
+            'buyer_id' => User::factory()->create()->id,
+            'submission_token' => (string) Str::uuid(),
+        ]);
+        $otherBuyerOrder->saveOrFail();
+
+        $pageTwo = route('orders.index', ['status' => 'diterima', 'page' => 2]);
+        $this->get(route('orders.index', ['status' => 'Diterima']))->assertOk()
+            ->assertSee('aria-controls="ht-sidebar"', false)
+            ->assertSeeText('Pantau perjalanan pesanan hasil panen Anda.')
+            ->assertSee(route('catalog.photo', $this->listing))
+            ->assertSee(route('orders.show', $accepted[13]))
+            ->assertSee($pageTwo)
+            ->assertDontSee('href="'.route('orders.show', $accepted[1]).'"', false)
+            ->assertDontSee('href="'.route('orders.show', $pending).'"', false)
+            ->assertDontSee('href="'.route('orders.show', $otherBuyerOrder).'"', false);
+        $this->get($pageTwo)->assertOk()->assertSee(route('orders.show', $accepted[1]))
+            ->assertDontSee('href="'.route('orders.show', $accepted[13]).'"', false);
+        $this->get(route('orders.index', ['status' => 'selesai']))->assertOk()
+            ->assertSeeText('Tidak ada pesanan dengan status ini');
+        $this->get(route('orders.index', ['status' => ['invalid']]))->assertOk()
+            ->assertSee(route('orders.show', $accepted[13]));
+
+        $this->listing->forceFill(['status' => ProductStatus::Archived])->saveOrFail();
+        $this->get($pageTwo)->assertOk()->assertSee(route('orders.show', $accepted[1]))
+            ->assertDontSee(route('catalog.photo', $this->listing));
+    }
+
     public function test_order_quantity_carries_through_login_and_the_listing_can_submit_an_order(): void
     {
         $details = route('catalog.show', $this->listing);

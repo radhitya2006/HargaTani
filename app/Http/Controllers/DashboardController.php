@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\OrderStatus;
 use App\Enums\ProductStatus;
 use App\Enums\Role;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Support\MarketPriceSeries;
@@ -54,7 +56,6 @@ final class DashboardController extends Controller
         $soldOut = (int) ($active->sold_out ?? 0);
 
         return view('role-dashboard', [
-            'role' => Role::Petani,
             'metrics' => [
                 'Tayang dengan stok' => (int) ($active->total ?? 0) - $soldOut,
                 'Draf' => (int) ($totals->get(ProductStatus::Draft->value)->total ?? 0),
@@ -65,12 +66,24 @@ final class DashboardController extends Controller
         ]);
     }
 
-    public function pembeli(): View
+    public function pembeli(Request $request): View
     {
-        return view('role-dashboard', [
-            'role' => Role::Pembeli,
-            'products' => Product::query()->published()->where('stock_kg', '>', 0)
-                ->with('farmer:id,name')->latest('id')->limit(3)->get(),
+        $orders = Order::query()->where('buyer_id', $request->user()->id);
+        $totals = (clone $orders)->toBase()->selectRaw('status, COUNT(*) AS total')
+            ->groupBy('status')->pluck('total', 'status');
+        $activeOrders = $orders->whereIn('status', [OrderStatus::Pending, OrderStatus::Accepted])
+            ->with(['product:id,name', 'farmer:id,name'])->latest('id')->limit(3)->get();
+        $publicPhotoIds = $activeOrders->isEmpty() ? [] : Product::query()->published()
+            ->whereKey($activeOrders->pluck('product_id')->all())->pluck('id')->all();
+        $availableProducts = Product::query()->published()->where('stock_kg', '>', 0);
+
+        return view('dashboard.buyer', [
+            'activeOrderCount' => (int) $totals->get(OrderStatus::Pending->value) + (int) $totals->get(OrderStatus::Accepted->value),
+            'completedOrderCount' => (int) $totals->get(OrderStatus::Completed->value),
+            'availableProductCount' => (clone $availableProducts)->count(),
+            'orders' => $activeOrders,
+            'publicPhotoIds' => $publicPhotoIds,
+            'products' => $availableProducts->with('farmer:id,name')->latest('id')->limit(3)->get(),
             'marketCards' => $this->marketCards(),
         ]);
     }
