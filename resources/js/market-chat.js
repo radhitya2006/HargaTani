@@ -113,7 +113,8 @@ function initializeMarketChat() {
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': csrf,
                 },
-                body: JSON.stringify({ question: text }),
+                body: JSON.stringify({ question: text, commodity: panel.dataset.commodity ?? 'all',
+                    region: panel.dataset.region ?? 'bali', period: Number(panel.dataset.period ?? 14) }),
             });
             if (response.redirected || response.status === 401 || response.status === 419) {
                 status.textContent = 'Sesi berakhir. Muat ulang halaman untuk bertanya lagi.';

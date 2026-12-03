@@ -13,7 +13,9 @@ final class MarketPriceSeries
      */
     public static function forCommodity(string $commodity, ?int $days = null, string $region = 'bali'): array
     {
-        $rows = MarketPrice::query()->pihpsBali($commodity, $region)->orderByDesc('observed_on')->limit($days ?? 2)->get();
+        $rows = MarketPrice::query()->pihpsBali($commodity, $region)
+            ->where('observed_on', '<=', CarbonImmutable::today('Asia/Makassar')->toDateString())
+            ->where('price_per_kg', '>', 0)->orderByDesc('observed_on')->limit($days ?? 2)->get();
         $end = $rows->first()?->observed_on;
         $observations = [];
         if ($end !== null) {

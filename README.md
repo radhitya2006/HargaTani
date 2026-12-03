@@ -7,7 +7,9 @@ Fondasi proyek UAS HargaTani berdasarkan langkah 2 pada [PRD](PRD.md). Menggunak
 - Starter kit Livewire resmi, login/logout, registrasi, pengaturan profil dan kata sandi.
 - Registrasi hanya menerima `petani` atau `pembeli`; `admin` dibuat melalui seeder.
 - Enum peran, migration peran/status aktif, middleware akses peran dan akun aktif, serta UserPolicy untuk akses profil.
-- Dashboard awal masing-masing peran. Beranda dan halaman Harga Pasar membaca tiga seri PIHPS Bali dari MySQL.
+- Dashboard masing-masing peran, pantauan 12 varian komoditas pertanian, grafik historis, dan perbandingan empat wilayah pantauan Bali menggunakan data PIHPS dari MySQL.
+- Kalkulator usaha tani mendukung rincian biaya, susut, rendemen gabah, markup, harga jual pilihan, titik impas, serta simulasi perubahan harga/biaya/hasil. Favorit dan riwayat akun mendukung penyimpanan serta ekspor CSV.
+- AI Gemini mengikuti konteks harga, menjelaskan hasil hitung, menyusun skenario, dan mengusulkan isian yang diperiksa pengguna. Panduan fitur dan batasannya ada di [pemantauan dan kalkulator](docs/monitoring-calculator.md).
 - Pembeli dapat memesan satu produk dari etalase dan melacaknya di **Pesanan Saya**. Petani menangani pesanan di **Pesanan Masuk**. Stok dialokasikan saat pesanan diterima.
 - Session, cache, dan queue menggunakan database. Email lokal ditulis ke log; verifikasi email, 2FA, dan passkeys belum diaktifkan.
 - Git sudah diinisialisasi sebelum pengerjaan ini. Tidak ada commit atau push otomatis.

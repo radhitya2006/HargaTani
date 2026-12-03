@@ -1,6 +1,9 @@
 import './order-form.js';
 import './market-chat.js';
 import './market-select.js';
+import './price-monitor.js';
+import './harvest-calculator.js';
+import './home-motion.js';
 
 const chart = document.querySelector('[data-market-chart]');
 

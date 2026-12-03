@@ -25,6 +25,7 @@ final class MarketChatController extends Controller
             'question' => ['required', 'string', 'max:300'],
             'commodity' => ['sometimes', 'required', Rule::in([PriceCommodities::ALL_OPTION, ...array_keys(PriceCommodities::ALL)])],
             'period' => ['sometimes', 'required', 'integer', Rule::in(PriceCommodities::PERIODS)],
+            'region' => ['sometimes', 'required', Rule::in(array_keys(PihpsBaliPrices::REGIONS))],
         ], [
             'question.required' => 'Tulis pertanyaan tentang harga pasar.',
             'question.max' => 'Pertanyaan maksimal 300 karakter.',
@@ -33,18 +34,19 @@ final class MarketChatController extends Controller
         $question = $request->string('question')->toString();
         $commodity = $request->string('commodity', PriceCommodities::ALL_OPTION)->toString();
         $period = $request->integer('period', PriceCommodities::PERIODS[0]);
+        $selectedRegion = $request->string('region', 'bali')->toString();
         $regionalScope = MarketRegionQuestion::scope($question);
         $quick = MarketChatIntent::fromQuickQuestion($question, $period);
         $query = $quick === null
             ? (($regionalScope === null ? null : MarketRegionQuestion::parse($question, $regionalScope, $commodity, $period))
-                ?? $assistant->classifyMarketQuestion($question, $commodity, $period, $regionalScope))
+                ?? $assistant->classifyMarketQuestion($question, $commodity, $period, $regionalScope, $selectedRegion))
             : [
                 'intent' => $quick,
                 'commodity' => in_array($quick, [MarketChatIntent::Maximum, MarketChatIntent::Minimum], true)
                     ? PriceCommodities::ALL_OPTION : $commodity,
                 'periods' => [$period],
                 'date' => null,
-                'region' => 'bali',
+                'region' => $selectedRegion,
             ];
 
         if ($query === null) {

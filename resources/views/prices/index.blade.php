@@ -25,17 +25,20 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <a class="market-demo" href="{{ $sourceUrl }}"><span aria-hidden="true"></span> PIHPS Bank Indonesia</a>
-                <a class="ht-button" href="{{ route('home') }}#tanya-harga-pasar">
+                <a class="ht-button" href="#tanya-harga-pasar">
                     <flux:icon.chat-bubble-left-right class="size-4" /> Tanya Harga Pasar
                 </a>
                 @can('use-selling-price-calculator')
-                    <a class="ht-button" href="{{ route('calculator.show', ['komoditas' => $commodity]) }}"><flux:icon.calculator class="size-4" /> Hitung harga jual</a>
+                    <a class="ht-button" href="{{ route('calculator.show', ['komoditas' => $commodity] + ($region === 'bali' ? [] : ['daerah' => $region])) }}"><flux:icon.calculator class="size-4" /> Hitung harga jual</a>
                 @endcan
             </div>
         </header>
+        <x-market-tabs :$commodity :$region />
 
         @if ($isStale)
             <p class="market-note" role="status">Data terakhir berusia lebih dari tujuh hari kalender.</p>
+        @elseif ($dataStatus['code'] !== 'current')
+            <p class="market-note" role="status">{{ $dataStatus['label'] }}. Tanggal pengamatan tersedia pada ringkasan harga.</p>
         @endif
 
         <form action="{{ route('prices.index') }}" method="GET" class="ht-card market-filters" aria-label="Filter harga pasar">
@@ -134,7 +137,7 @@
         @endif
 
         <section class="ht-card market-history space-y-2" aria-labelledby="market-estimate-title">
-            <h2 id="market-estimate-title" class="font-semibold">Estimasi harga pasar pada pengamatan berikutnya</h2>
+            <h2 id="market-estimate-title" class="font-semibold">Rata-rata 7 pengamatan terakhir</h2>
             @if ($estimate->pricePerKg !== null)
                 <p class="text-2xl font-bold text-estimate tabular-nums">{{ $formatPrice($estimate->pricePerKg) }} <small class="text-sm font-medium">/kg</small></p>
                 <p class="market-note">Rata-rata {{ MarketPriceEstimate::OBSERVATIONS }} pengamatan PIHPS terbaru dalam {{ MarketPriceEstimate::WINDOW_DAYS }} hari kalender terakhir.</p>
@@ -179,5 +182,7 @@
             </section>
         @endif
 
+        <p class="market-note">Rata-rata merupakan ringkasan historis, bukan prediksi harga berikutnya.</p>
+        @include('home.market-chat', ['chatCommodity' => $commodity, 'chatRegion' => $region, 'chatPeriod' => $days])
     </div>
 </x-layouts::browse>

@@ -95,7 +95,7 @@ class MarketPriceTest extends TestCase
 
         foreach ([14, 30, 90] as $days) {
             $this->get("/harga?komoditas=$commodity&periode=$days")->assertOk()
-                ->assertSee('Estimasi harga pasar pada pengamatan berikutnya')
+                ->assertSee('Rata-rata 7 pengamatan terakhir')->assertSee('bukan prediksi harga berikutnya')
                 ->assertSee('Rp38.572')
                 ->assertSee('Rata-rata 7 pengamatan PIHPS terbaru dalam 30 hari kalender terakhir.')
                 ->assertSee('Tanggal acuan <time datetime="2026-11-18">18 November 2026</time>', false);

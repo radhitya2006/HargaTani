@@ -3,7 +3,7 @@
 @php
     $accountUrl = auth()->check() ? route('dashboard') : route('register');
     $canCalculatePrice = Gate::allows('use-selling-price-calculator');
-    $marketStep = ['Kenali harga pasar', 'Lihat referensi harga dan pergerakan komoditas sebelum mengambil keputusan.', route('prices.index')];
+    $marketStep = ['Kenali harga pasar', 'Lihat referensi harga dan pergerakan komoditas sebelum mengambil keputusan.', route('market.monitor')];
     $catalogStep = ['Temukan peluang panen', 'Kenali hasil panen dan petani lokal di sekitar Anda.', route('catalog.index')];
     $steps = $canCalculatePrice
         ? [$marketStep, ['Hitung harga yang sesuai', 'Pahami biaya dan tentukan tambahan keuntungan untuk hasil kerja Anda.', route('calculator.show')], $catalogStep]
@@ -16,16 +16,16 @@
 @endphp
 
 <x-layouts::public title="Beranda">
-    <section class="home-opening" aria-labelledby="hero-title">
+    <section class="home-opening" aria-labelledby="hero-title" data-home-scene="opening">
         <img class="home-backdrop" src="{{ asset('images/remake/hero.webp') }}" width="2400" height="800"
             alt="Ilustrasi petani memanen cabai di kebun Bali" fetchpriority="high">
         <div class="ht-wrap home-hero-content">
             <div class="home-hero-copy">
                 <h1 id="hero-title">Yang ditanam baik,<br><em>layak dihargai.</em></h1>
-                <p>Kenali harga pasar. Temukan hasil panen<br class="home-desktop-break"> langsung dari petani Bali.</p>
+                <p>Pantau harga pasar dan pahami biaya panen.<br class="home-desktop-break"> Pertimbangkan langkah berikutnya untuk usaha tani Anda.</p>
                 <div class="home-hero-actions">
-                    <a class="ht-button home-button-citron" href="{{ route('catalog.index') }}">Jelajahi hasil panen <flux:icon.arrow-up-right class="size-5" /></a>
-                    <a class="home-text-action" href="{{ route('prices.index') }}">Lihat harga pasar <flux:icon.arrow-right class="size-4" /></a>
+                    <a class="ht-button home-button-citron" href="{{ route('market.monitor') }}">Pantau harga pasar <flux:icon.arrow-up-right class="size-5" /></a>
+                    @can('use-selling-price-calculator')<a class="home-text-action" href="{{ route('calculator.show') }}">Hitung biaya panen <flux:icon.arrow-right class="size-4" /></a>@else<a class="home-text-action" href="{{ route('catalog.index') }}">Jelajahi hasil panen <flux:icon.arrow-right class="size-4" /></a>@endcan
                 </div>
             </div>
         </div>
@@ -55,7 +55,7 @@
         </section>
     </section>
 
-    <section class="ht-wrap home-section home-commodity-section" aria-labelledby="commodity-title">
+    <section class="ht-wrap home-section home-commodity-section" aria-labelledby="commodity-title" data-home-scene="commodity">
         <header class="home-section-heading">
             <h2 id="commodity-title">Kenali panen.<br>Pahami harganya.</h2>
             <p>Dari kebun hingga pasar, setiap komoditas punya cerita harga. Pilih panennya untuk melihat acuan terakhir.</p>
@@ -105,7 +105,7 @@
 
     @include('home.harvest-journey')
 
-    <section class="home-tools" aria-labelledby="tools-title">
+    <section class="home-tools" aria-labelledby="tools-title" data-home-scene="tools">
         <div class="ht-wrap home-tools-grid">
             <div>
                 <h2 id="tools-title">Ada pertanyaan<br>tentang harga?</h2>
@@ -122,7 +122,7 @@
         </div>
     </section>
 
-    <section class="ht-wrap home-section" id="hasil-panen" tabindex="-1" aria-labelledby="product-title">
+    <section class="ht-wrap home-section home-harvest-section" id="hasil-panen" tabindex="-1" aria-labelledby="product-title" data-home-scene="catalogue">
         <header class="home-section-heading">
             <div><h2 id="product-title">Dari kebun,<br>langsung untuk Anda.</h2><p>Hasil Panen Terbaru · Harga jual dan ketersediaan dari petani.</p></div>
             <a class="ht-button" href="{{ route('catalog.index') }}">Lihat semua hasil panen <flux:icon.arrow-up-right class="size-4" /></a>
@@ -144,9 +144,9 @@
 
     @include('home.price-guide')
 
-    <section class="home-closing" aria-labelledby="closing-title">
+    <section class="home-closing" aria-labelledby="closing-title" data-home-scene="closing">
         <div class="ht-wrap">
-            <h2 id="closing-title">Harga lebih terbuka.<br>Panen lebih bermakna.</h2>
+            <h2 id="closing-title"><span>Harga lebih terbuka.</span><span>Panen lebih bermakna.</span></h2>
             <div><p>Temukan hasil panen dan mulailah dari informasi yang lebih jelas.</p>
             <a class="ht-button home-button-citron" href="{{ $accountUrl }}">{{ auth()->check() ? 'Buka dashboard' : 'Mulai langkah Anda' }} <flux:icon.arrow-up-right class="size-5" /></a></div>
         </div>

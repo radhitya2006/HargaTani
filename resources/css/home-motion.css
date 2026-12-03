@@ -1,0 +1,82 @@
+/* Jejak Panen: motion follows reading order, never the market values. */
+.ht-home-page {
+    --sc-canvas: var(--color-background);
+    --sc-surface: var(--color-surface);
+    --sc-ink: var(--color-ink);
+    --sc-ink-soft: var(--color-ink-muted);
+    --sc-accent: #ddee79;
+    --sc-accent-ink: #163e32;
+    --sc-font-display: 'Bricolage Grotesque', var(--font-sans);
+    --sc-font-text: var(--font-sans);
+}
+.home-opening::after { background: radial-gradient(ellipse at 15% 35%, #052619e8 0%, #05261999 36%, transparent 72%), linear-gradient(0deg, #103326f5, transparent 35%); }
+.home-commodity-photo { overflow: hidden; }
+.harvest-story { padding-block: clamp(3rem, 6vw, 6rem); align-items: start; }
+.harvest-story-media { padding-bottom: 7rem; }
+.harvest-story-landscape { height: clamp(570px, 50vw, 690px); }
+.harvest-story-detail { bottom: 4rem; }
+.harvest-story-caption { left: 1.25rem; bottom: 0; max-width: 75%; width: 22rem; padding: 1.25rem 1.5rem; }
+.harvest-story-caption .home-context-reference > span { font-family: var(--font-sans); font-size: .875rem; line-height: 1.5; letter-spacing: 0; }
+.harvest-reference-price { margin-block: .5rem; font-family: var(--sc-font-display); font-size: 2.25rem; font-weight: 650; line-height: 1.15; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.harvest-reference-price small { font-family: var(--font-sans); font-size: .75rem; font-weight: 450; letter-spacing: 0; margin-left: .25rem; }
+.home-context-reference > p:not(.harvest-reference-price) { color: var(--glass-muted); font-size: .75rem; line-height: 1.7; }
+.home-context-reference .harvest-reference-warning { margin-top: .5rem; color: #815016; }
+.harvest-story-caption .home-text-action { margin-top: .375rem; font-size: .75rem; }
+.home-context-reference, .harvest-story-detail .home-context-image { display: none; }
+.harvest-story-detail .home-context-cutout { object-fit: contain; padding: .5rem; }
+.ht-home-page:has(#commodity-bawang-merah:checked) [data-context-commodity="bawang-merah"],
+.ht-home-page:has(#commodity-cabai-merah-besar:checked) [data-context-commodity="cabai-merah-besar"],
+.ht-home-page:has(#commodity-cabai-rawit-merah:checked) [data-context-commodity="cabai-rawit-merah"] { display: block; }
+.harvest-story-copy { padding-block: 2rem 0; }
+.harvest-story-route { position: relative; margin-top: 2rem; }
+.harvest-story-copy .harvest-story-route ol { margin-top: 0; border-top: 0; }
+.harvest-story-copy li { position: relative; min-height: 146px; padding-block: 1.5rem; }
+.harvest-story-number { position: relative; z-index: 1; border: 1px solid var(--color-line); outline: 6px solid var(--color-background); }
+.harvest-irrigation { position: absolute; top: 0; left: 0; width: 40px; height: 100%; overflow: visible; pointer-events: none; }
+.harvest-irrigation path { fill: none; stroke-linecap: round; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.harvest-irrigation-bed { stroke: var(--color-line); }
+.harvest-irrigation-water { stroke: var(--color-primary); }
+.harvest-route-seed { fill: #ddee79; stroke: #163e32; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.home-closing h2 > span { display: block; }
+@media (min-width: 1100px) {
+    .harvest-story-media { position: sticky; top: 112px; }
+}
+@media (max-width: 1099px) {
+    .harvest-story-landscape { height: 640px; }
+    .harvest-story-caption { left: .75rem; padding: 1rem; max-width: 88%; }
+    .harvest-story-detail { bottom: 7rem; }
+    .harvest-story-copy li { min-height: 164px; }
+}
+@media (max-width: 767px) {
+    .home-opening::after { background: linear-gradient(180deg, transparent 20%, #103326d9 34%, #103326 44%); }
+    .harvest-story { gap: 1.75rem; padding-block: 2.5rem 3.5rem; }
+    .harvest-story-media { padding-bottom: 8rem; padding-right: 1.5rem; }
+    .harvest-story-landscape { height: 360px; }
+    .harvest-story-detail { height: 145px; bottom: 9rem; right: 0; width: 43%; }
+    .harvest-story-caption { left: .75rem; bottom: 0; max-width: 90%; width: 20rem; }
+    .harvest-reference-price { font-size: 2rem; }
+    .harvest-story-copy { padding-top: 0; }
+    .harvest-story-copy li { min-height: 0; padding-block: 1.5rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .home-motion-ready .home-backdrop { height: calc(100% + 64px); top: -32px; transform: translateY(var(--field-y, 0px)); }
+    .home-motion-ready .home-commodity-photo img { transform: translateX(var(--commodity-x, 0px)) scale(1.06); }
+    .home-motion-ready .harvest-story-landscape img { transform: translateY(var(--landscape-y, 0px)) scale(1.07); }
+    .home-motion-ready .harvest-story-detail img { transform: translateY(var(--detail-y, 0px)) scale(1.12); }
+    .home-motion-ready .harvest-irrigation-water { stroke-dasharray: 1; stroke-dashoffset: var(--water-offset, 0); }
+    .home-motion-ready .harvest-story-number { background: var(--step-fill, var(--color-primary-soft)); color: var(--step-ink, var(--color-ink)); transition: background-color 250ms, color 250ms; }
+    .home-motion-ready .home-settle { animation: home-content-settle 650ms cubic-bezier(.16, 1, .3, 1) both; }
+    .home-motion-ready .home-closing.home-settle { animation: none; }
+    .home-motion-ready .home-closing.home-settle h2 > span { animation: home-line-settle 750ms cubic-bezier(.16, 1, .3, 1) both; }
+    .home-motion-ready .home-closing.home-settle h2 > span + span { animation-delay: 90ms; }
+    @keyframes home-content-settle { from { opacity: .8; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes home-line-settle { from { transform: translateY(18px); clip-path: inset(0 0 12%); } to { transform: none; clip-path: inset(-5% -1%); } }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+    .home-motion-ready .home-backdrop { height: 442px; top: -16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ht-home-page *, .ht-home-page *::before, .ht-home-page *::after { animation: none !important; scroll-behavior: auto !important; }
+    .home-backdrop, .home-commodity-photo img, .harvest-story-landscape img, .harvest-story-detail img { transform: none; }
+    .harvest-irrigation-water { stroke-dashoffset: 0; }
+}
