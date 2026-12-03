@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\PihpsBaliPrices;
+use App\Support\MarketDataStatus;
 use App\Support\MarketPriceEstimate;
 use App\Support\MarketPriceSeries;
 use App\Support\MarketTrend;
@@ -36,6 +37,7 @@ final class MarketPriceController extends Controller
 
         return view('prices.index', $series + [
             'region' => $region, 'regions' => PihpsBaliPrices::REGIONS,
+            'dataStatus' => MarketDataStatus::forDate($series['latest'] ? $series['latest']['date']->toDateString() : null),
             'commodities' => PriceCommodities::ALL, 'commodity' => $commodity,
             'periods' => PriceCommodities::PERIODS, 'days' => $days,
             'minimum' => $prices ? min($prices) : null, 'maximum' => $prices ? max($prices) : null,

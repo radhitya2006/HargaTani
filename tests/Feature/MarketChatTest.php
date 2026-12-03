@@ -33,7 +33,8 @@ final class MarketChatTest extends TestCase
             ->assertDontSee('name="commodity"', escape: false)->assertDontSee('name="period"', escape: false)
             ->assertSee('Komoditas termahal')->assertSee('Komoditas termurah')
             ->assertSee('Bandingkan harga cabai rawit di Badung dan Denpasar');
-        $this->get(route('prices.index'))->assertOk()->assertSee($homePanel)->assertDontSee('data-market-chat');
+        $this->get(route('prices.index'))->assertOk()->assertSee('href="#tanya-harga-pasar"', false)
+            ->assertSee('data-market-chat')->assertSee('data-commodity="bawang-merah"', false);
         $this->assertGuest();
     }
 

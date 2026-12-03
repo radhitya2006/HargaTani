@@ -12,13 +12,13 @@ Petani dan pembeli hasil panen di Bali, dengan penggunaan ponsel sebagai priorit
 
 ## Product Purpose
 
-Memudahkan pengguna melihat harga pasar beserta tanggal dan sumbernya, menghitung harga jual, menjelajahi hasil panen, dan mencatat pemesanan langsung.
+Memprioritaskan pemantauan harga pertanian Bali beserta tanggal dan sumbernya, perbandingan wilayah, serta perhitungan biaya, harga jual, dan simulasi usaha tani. AI membantu memahami pertanyaan harga dan menjelaskan perhitungan. Katalog hasil panen dan pemesanan tetap tersedia sebagai alur pendukung.
 
 ## Capabilities and Constraints
 
 Authentication visual direction (2 December 2026): use the white leaf/terrace logo shown in the user's reference, a glass form panel, and a visible rice-field landscape. Keep native form behavior and readable light/dark states. Colored logo variants remain appropriate on pale surfaces for contrast.
 
-Laravel 13, Blade, Livewire, Flux, Tailwind, Vite, Chart.js, MySQL. Pertahankan autentikasi, hak akses, route, validasi, database, perhitungan harga, PIHPS, dan seluruh transisi pesanan. Harga pasar adalah referensi eceran tingkat provinsi Bali dalam Rp/kg, berbeda dari harga jual dan stok yang dimasukkan petani. Tiga komoditas: bawang merah ukuran sedang, cabai merah besar, cabai rawit merah. Pembayaran dan pengambilan disepakati langsung, tidak diproses platform. Gemini opsional; jangan menyatakan AI tersedia tanpa konfigurasi. Chat pasar tamu mengikuti route yang sudah ada.
+Laravel 13, Blade, Livewire, Flux, Tailwind, Vite, Chart.js, MySQL. Pertahankan autentikasi, hak akses, route yang sudah ada, PIHPS, dan seluruh transisi pesanan. Harga pasar adalah referensi eceran dalam Rp/kg untuk Bali, Denpasar, Singaraja, Badung, dan Tabanan, berbeda dari harga jual dan stok yang dimasukkan petani. Dua belas varian meliputi enam kualitas beras, bawang merah, bawang putih, serta empat varian cabai. Ketersediaan bergantung pada wilayah dan pengamatan sumber. Favorit akun dan riwayat perhitungan menggunakan tabel tambahan; tidak ada perubahan pada alur pesanan. Kalkulator mendukung biaya terperinci, susut, konversi gabah dengan rendemen pengguna, markup, laba/rugi, titik impas, dan skenario. Gemini opsional; keluaran terstruktur divalidasi dan semua angka dihitung atau diambil oleh aplikasi. Pembayaran dan pengambilan tetap disepakati langsung, tidak diproses platform. Lihat docs/monitoring-calculator.md untuk batasan dan operasi.
 
 ## Brand Commitments
 

@@ -74,6 +74,7 @@ class SellingPriceCalculatorTest extends TestCase
             'biaya_panen' => '1510000',
             'jumlah_kg' => '50,50',
             'tambahan_keuntungan' => '12,50',
+            'harga_jual' => '33639',
         ])->assertOk()->assertSee('Rp29.901')->assertSee('Rp33.639')->assertSee('Rp40.000')
             ->assertSee('Rp6.361/kg lebih rendah')->assertSee('10 November 2026')
             ->assertSee('Data terakhir berusia lebih dari tujuh hari kalender.')

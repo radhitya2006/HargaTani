@@ -10,12 +10,13 @@ foreach (array_keys(PihpsBaliPrices::REGIONS) as $region) {
     Schedule::call(fn (): bool => Artisan::call('pihps:sync', ['--daerah' => $region]) === 0)
         ->name('pihps:sync:'.$region)
         ->weekdays()
-        ->dailyAt('12:00')
+        ->dailyAt('14:15')
         ->timezone('Asia/Makassar');
 
-    Schedule::call(fn (): bool => Artisan::call('pihps:sync', ['--daerah' => $region, '--if-missing-today' => true]) === 0)
+    // Recheck even complete observations: PIHPS can revise a previously published price.
+    Schedule::call(fn (): bool => Artisan::call('pihps:sync', ['--daerah' => $region]) === 0)
         ->name('pihps:sync:susulan:'.$region)
-        ->cron('0 14,16 * * *')
+        ->dailyAt('16:15')
         ->weekdays()
         ->timezone('Asia/Makassar');
 }

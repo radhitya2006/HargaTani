@@ -45,3 +45,4 @@ yarn-error.log
 /scrollcraft/
 /public/brand/*.json
 /public/images/remake/*.json
+/output/playwright/

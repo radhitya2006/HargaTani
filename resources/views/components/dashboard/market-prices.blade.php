@@ -3,7 +3,7 @@
 <section aria-labelledby="dashboard-market-heading">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 id="dashboard-market-heading" class="text-xl font-semibold">Harga Pasar Bali</h2>
-        <a class="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline" href="{{ route('prices.index') }}">Semua harga <flux:icon.arrow-right class="ml-2 size-4" aria-hidden="true" /></a>
+        <a class="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline" href="{{ route('market.monitor') }}">Semua harga <flux:icon.arrow-right class="ml-2 size-4" aria-hidden="true" /></a>
     </div>
     <p class="mt-1 text-sm text-ink-muted">Harga eceran pasar tradisional dari PIHPS Bank Indonesia.</p>
 

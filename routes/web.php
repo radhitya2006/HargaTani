@@ -1,12 +1,15 @@
 <?php
 
 use App\Http\Controllers\AiAssistantController;
+use App\Http\Controllers\CalculationHistoryController;
+use App\Http\Controllers\CalculatorAssistantController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FieldController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MarketChatController;
+use App\Http\Controllers\MarketMonitoringController;
 use App\Http\Controllers\MarketPriceController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
@@ -22,9 +25,20 @@ Route::middleware('guest')->group(function () {
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:10,1,google-auth:')->name('google.callback');
 Route::get('/auth/google/link', [GoogleAuthController::class, 'link'])->middleware(['auth', 'password.confirm', 'throttle:6,1,google-link:'])->name('google.link');
 Route::get('/harga', MarketPriceController::class)->name('prices.index');
+Route::get('/pantauan-harga', [MarketMonitoringController::class, 'index'])->name('market.monitor');
+Route::get('/bandingkan-harga', [MarketMonitoringController::class, 'compare'])->name('market.compare');
+Route::get('/pantauan-harga/ekspor', [MarketMonitoringController::class, 'export'])->name('market.export');
+Route::post('/pantauan-harga/favorit', [MarketMonitoringController::class, 'favorite'])->middleware('auth')->name('market.favorite');
 Route::middleware('can:use-selling-price-calculator')->group(function () {
     Route::get('/kalkulator', [SellingPriceCalculatorController::class, 'show'])->name('calculator.show');
     Route::post('/kalkulator', [SellingPriceCalculatorController::class, 'calculate'])->name('calculator.calculate');
+    Route::post('/api/ai/calculator', CalculatorAssistantController::class)->middleware('throttle:ai-assist')->name('calculator.assistant');
+    Route::middleware('auth')->group(function () {
+        Route::get('/kalkulator/riwayat', [CalculationHistoryController::class, 'index'])->name('calculator.history');
+        Route::post('/kalkulator/riwayat', [CalculationHistoryController::class, 'store'])->name('calculator.save');
+        Route::delete('/kalkulator/riwayat/{calculation}', [CalculationHistoryController::class, 'destroy'])->whereNumber('calculation')->name('calculator.delete');
+        Route::get('/kalkulator/riwayat/{calculation}/ekspor', [CalculationHistoryController::class, 'export'])->whereNumber('calculation')->name('calculator.export');
+    });
 });
 Route::get('/hasil-panen', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/hasil-panen/{product}', [CatalogController::class, 'show'])->whereNumber('product')->name('catalog.show');

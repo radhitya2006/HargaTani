@@ -1,0 +1,115 @@
+.monitor-page { display: grid; min-width: 0; gap: 1.5rem; padding-block: 2.5rem 4rem; }
+.ht-app .monitor-page { padding-block: 0; }
+.monitor-page [hidden] { display: none !important; }
+.market-tabs { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding-block: .6rem; border-block: 1px solid var(--color-line); }
+.market-tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: .55rem .75rem; border-radius: .5rem; font-size: .875rem; font-weight: 600; color: var(--color-ink-muted); }
+.market-tabs a:hover, .market-tabs a[aria-current] { color: var(--color-ink); background: var(--color-primary-soft); }
+.market-tabs a[aria-current] { text-decoration: underline; text-underline-offset: .35em; }
+.monitor-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; gap: 1rem; padding: 1.25rem; border: 1px solid var(--color-line); border-radius: .875rem; background: var(--color-surface); }
+.monitor-filters > *, .calculator-layout > *, .calculator-field-pair > *, .calculator-results-column { min-width: 0; }
+.monitor-filters label, .monitor-compare-filters label, .calc-field, .calculator-save, [data-calculator-ai-form] { display: grid; gap: .5rem; font-size: .875rem; font-weight: 600; }
+.monitor-page :is(input:not([type='checkbox'], [type='radio'], [type='hidden']), select, textarea) { min-width: 0; width: 100%; min-height: 46px; padding: .65rem .85rem; border: 1px solid var(--color-control-line); border-radius: .5rem; background-color: var(--color-surface); color: var(--color-ink); font-size: 1rem; font-weight: 400; }
+.monitor-page select { appearance: auto; background-image: none; }
+.monitor-filters .monitor-favorite-filter { display: flex; align-items: center; gap: .6rem; min-height: 44px; grid-column: 1 / -1; font-weight: 500; }
+.monitor-page :is(input[type='checkbox'], input[type='radio']) { width: 1.1rem; height: 1.1rem; accent-color: var(--color-primary); }
+.monitor-attribution { display: grid; gap: .4rem; color: var(--color-ink-muted); font-size: .8125rem; line-height: 1.7; }
+.monitor-advanced summary, .monitor-source-details summary { cursor: pointer; min-height: 44px; align-content: center; }
+.monitor-advanced summary { font-size: .875rem; font-weight: 600; }
+.monitor-advanced-fields { display: grid; gap: 1rem; padding-block: .75rem; }
+.monitor-source-details p { max-width: 75ch; margin-block: .5rem; }
+.monitor-notice { padding: 1rem; border: 1px solid var(--color-line); border-radius: .65rem; background: var(--color-primary-soft); font-size: .875rem; line-height: 1.7; }
+.monitor-board { min-width: 0; border: 1px solid var(--color-line); border-radius: .875rem; background: var(--color-surface); overflow: hidden; }
+.monitor-table-scroll { position: relative; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-color: var(--color-control-line) transparent; }
+.monitor-table { width: 100%; min-width: 880px; border-collapse: collapse; text-align: left; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.monitor-table th, .monitor-table td { padding: 1rem 1.1rem; border-bottom: 1px solid var(--color-line); vertical-align: middle; }
+.monitor-table thead { background: var(--color-primary-soft); }
+.monitor-table thead th { font-weight: 600; color: var(--color-ink-muted); white-space: nowrap; }
+.monitor-table tbody th { font-weight: 600; }
+.monitor-table tbody tr:last-child > * { border-bottom: 0; }
+.monitor-table td small { display: block; margin-top: .35rem; color: var(--color-ink-muted); font-size: .75rem; line-height: 1.5; }
+.monitor-commodity { display: flex; align-items: center; gap: .8rem; min-width: 12rem; max-width: 20rem; color: var(--color-ink); line-height: 1.5; }
+.monitor-commodity img { width: 44px; height: 44px; flex: none; object-fit: cover; border-radius: .6rem; background: var(--color-primary-soft); }
+.monitor-commodity small { display: block; margin-top: .3rem; color: var(--color-ink-muted); font-weight: 400; font-size: .75rem; }
+a.monitor-commodity:hover { text-decoration: underline; text-underline-offset: .25em; }
+.monitor-price { font-weight: 700; font-size: 1.05rem; white-space: nowrap; }
+.monitor-price small { font-weight: 400; }
+.monitor-change { white-space: nowrap; font-weight: 600; }
+.monitor-status { display: inline-block; padding: .35rem .6rem; border-radius: .4rem; font-size: .75rem; line-height: 1.5; background: var(--color-primary-soft); color: var(--color-ink); }
+.monitor-status:is([data-state='stale'], [data-state='pending'], [data-state='missing']) { background: var(--color-warning-soft); color: var(--color-warning); }
+.monitor-favorite { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid var(--color-line); border-radius: .5rem; color: var(--color-ink-muted); }
+.monitor-favorite[aria-pressed='true'] { color: var(--color-primary); background: var(--color-primary-soft); border-color: var(--color-primary); }
+.monitor-favorite[aria-pressed='true'] svg { fill: currentColor; }
+.monitor-favorite:disabled { opacity: .5; cursor: wait; }
+.monitor-help { color: var(--color-ink-muted); font-size: .8125rem; font-weight: 400; line-height: 1.75; }
+.monitor-board > .monitor-help:empty { display: none; }
+.monitor-board > .monitor-help:not(:empty) { padding: 1rem; }
+.monitor-compare-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
+.monitor-compare-filters p { flex: 1 1 20rem; max-width: 65ch; font-size: .875rem; color: var(--color-ink-muted); line-height: 1.7; }
+.monitor-comparison td { min-width: 9.5rem; }
+.monitor-comparison .monitor-lowest { background: var(--color-primary-soft); }
+.calculator-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.calculator-form, .calculator-results, .calculator-assistant, .calculation-history { min-width: 0; padding: 1.5rem; border: 1px solid var(--color-line); border-radius: .875rem; background: var(--color-surface); }
+.calculator-form { display: grid; gap: 1.5rem; }
+.calculator-form-section { display: grid; gap: 1.25rem; }
+.calculator-form-section + .calculator-form-section { padding-top: 1.5rem; border-top: 1px solid var(--color-line); }
+.calculator-page h2, .calculation-history h2 { font-family: var(--font-sans); font-size: 1.125rem; font-weight: 650; line-height: 1.5; }
+.calculator-page h3 { font-weight: 650; }
+.calculator-form-section > p, .calculator-results > p, .calculator-assistant > p { font-size: .875rem; color: var(--color-ink-muted); line-height: 1.75; }
+.calculator-field-pair, .calculator-cost-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.calc-field small { color: var(--color-ink-muted); font-size: .75rem; font-weight: 400; line-height: 1.65; }
+.calculator-form legend { font-size: .875rem; font-weight: 600; margin-bottom: .75rem; }
+.calculator-mode { display: flex; flex-wrap: wrap; gap: .75rem; }
+.calculator-mode label { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; padding: .6rem .85rem; border: 1px solid var(--color-control-line); border-radius: .5rem; font-size: .875rem; }
+.calculator-mode label:has(:checked) { background: var(--color-primary-soft); border-color: var(--color-primary); }
+.calculator-details { padding-block: 1rem; border-block: 1px solid var(--color-line); }
+.calculator-details summary { min-height: 44px; cursor: pointer; font-size: .875rem; font-weight: 600; }
+.calculator-details > p { color: var(--color-ink-muted); font-size: .8125rem; line-height: 1.75; margin-bottom: 1rem; }
+.calculator-presets { display: flex; flex-wrap: wrap; gap: .5rem; }
+.calculator-presets .ht-button { padding-inline: .75rem; font-size: .75rem; }
+.calculator-errors { color: var(--color-danger); background: var(--color-warning-soft); padding: 1rem; border-radius: .5rem; font-size: .875rem; line-height: 1.75; }
+.calculator-errors ul { list-style: disc; padding-left: 1rem; }
+.calculator-results-column { display: grid; gap: 1.5rem; }
+.calculator-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.calculator-results > * { min-width: 0; }
+.calculator-result-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding-block: 1.25rem; }
+.calculator-result-summary dt { color: var(--color-ink-muted); font-size: .8125rem; }
+.calculator-result-summary dd { margin-top: .5rem; font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.calculator-result-summary small { font-size: .75rem; font-weight: 400; }
+.calculator-comparison { width: 100%; min-width: 360px; font-size: .8125rem; text-align: left; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+.calculator-comparison :is(th, td) { padding: .85rem .5rem; border-bottom: 1px solid var(--color-line); }
+.calculator-comparison td { text-align: right; white-space: nowrap; }
+.calculator-comparison tbody th { max-width: 12rem; font-weight: 500; color: var(--color-ink-muted); }
+.calculator-comparison .calculator-profit { background: var(--color-primary-soft); }
+.calculator-profit td { font-weight: 700; }
+.calculator-reference, .calculator-save { display: grid; gap: .7rem; padding-top: 1.25rem; margin-top: 1.25rem; border-top: 1px solid var(--color-line); font-size: .875rem; line-height: 1.65; }
+.calculator-reference [data-reference-price] { font-weight: 700; font-size: 1.25rem; }
+.calculator-assistant { display: grid; gap: 1rem; }
+.calculator-assistant h2 { display: flex; gap: .65rem; align-items: center; }
+.calculator-ai-answer { white-space: pre-line; font-size: .875rem; line-height: 1.8; padding: 1rem; border: 1px solid var(--color-line); border-radius: .5rem; }
+.calculation-history { display: grid; gap: 1.25rem; }
+.calculation-history p, .calculation-history time { color: var(--color-ink-muted); font-size: .8125rem; line-height: 1.75; }
+.calculation-history dl { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+.calculation-history dt { color: var(--color-ink-muted); font-size: .8125rem; }
+.calculation-history dd { margin-top: .4rem; font-size: 1.1rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.calculation-history h2 { overflow-wrap: anywhere; }
+/* Preserve readable filter widths on the existing chart page as well. */
+.market-filters { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .7fr) auto; }
+.market-filters > * { min-width: 0; }
+.market-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1199px) { .monitor-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .monitor-filters > button { justify-self: start; } .calculator-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) { .market-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .market-filter-note { grid-column: 1 / -1; } .monitor-page { padding-block: 2rem 3rem; gap: 1.25rem; } }
+@media (max-width: 599px) { .market-filters, .market-summary, .monitor-filters, .calculator-field-pair, .calculator-cost-grid { grid-template-columns: minmax(0, 1fr); } .calculator-form, .calculator-results, .calculator-assistant, .calculation-history { padding: 1.1rem; } .monitor-filters { padding: 1rem; } .market-tabs { gap: .25rem; } .market-tabs a { padding-inline: .5rem; font-size: .8125rem; } .calculator-result-summary dd { font-size: 1.25rem; } }
+@media (max-width: 767px) {
+    .monitor-table:not(.monitor-comparison) { display: block; min-width: 0; }
+    .monitor-table:not(.monitor-comparison) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .monitor-table:not(.monitor-comparison) tbody { display: block; }
+    .monitor-table:not(.monitor-comparison) tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); align-items: center; gap: .75rem; padding: 1rem; border-bottom: 1px solid var(--color-line); }
+    .monitor-table:not(.monitor-comparison) tr:last-child { border-bottom: 0; }
+    .monitor-table:not(.monitor-comparison) :is(th, td) { min-width: 0; padding: 0; border: 0; }
+    .monitor-table:not(.monitor-comparison) td:nth-child(even) { text-align: right; }
+    .monitor-table:not(.monitor-comparison) .monitor-commodity { min-width: 0; gap: .6rem; font-size: .8125rem; }
+    .monitor-table:not(.monitor-comparison) .monitor-commodity img { width: 36px; height: 36px; }
+    .monitor-table:not(.monitor-comparison) td { font-size: .8125rem; }
+    .monitor-table:not(.monitor-comparison) .monitor-price { font-size: 1.05rem; }
+    .monitor-table:not(.monitor-comparison) .monitor-change { white-space: normal; }
+}

@@ -7,6 +7,8 @@
 @import './product-detail.css';
 @import './workspace.css';
 @import './home.css';
+@import './home-motion.css';
+@import './monitor.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

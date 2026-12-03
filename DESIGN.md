@@ -264,7 +264,15 @@ The market board keeps three sourced, dated observations together with internal 
 
 ### Workspace continuity
 
+The monitoring and calculator surfaces reuse the opaque working panels, pale navigation glass, forest ink, and shared page headings. A price-tools tab bar links monitoring, chart history, regional comparison, and the calculator. The monitoring table becomes divided rows on phones so price, observation date, change, status, and favorite remain visible. Regional comparisons retain a horizontally scrollable table with a named region and date. Optional filters and conversion inputs use native details elements. The calculator separates editable assumptions from computed outcomes, has explicit empty/error/updating states, and presents AI changes for review before they enter the form. Controls remain at least 44px and do not depend on motion.
+
 Authenticated catalog, product detail, market prices, calculator, and checkout retain the workspace navigation used by dashboards, product management, orders, and settings. Guests retain public navigation. Shared page headings wrap actions below the title when space is limited. Buyer and role dashboard summaries group related counts inside one opaque surface with internal dividers; narrow phones turn them into rows. Catalog columns respond to the available content width, including the space occupied by the sidebar. Catalog filters reuse the searchable market selector while retaining native select values and GET submission. The workspace header uses pale glass and forest text in either theme; working panels and dense information stay opaque. Mobile navigation returns focus after closing and respects reduced motion.
+
+### Jejak Panen motion
+
+Landing motion stays in `home-motion.css` and `home-motion.js`; working pages retain their existing behavior. The panorama moves behind stable hero text and the white glass price board. The commodity photograph pans slightly within its frame. The journey is the signature: a subak-inspired geometric connector draws between the real steps, with a small seed following the reader's progress. The chosen commodity carries into both the journey photograph and its actual dated price reference, using native radio state and CSS so selection also works without JavaScript. This is reading progress, not a simulated price trend.
+
+Only catalogue content and the closing lines receive once-only entrances. Chat, figures, FAQ and dense information stay still. Mobile uses a compact stacked photographic composition. Reduced motion shows the complete route with no transforms; content is visible before JavaScript runs. Native scrolling is never intercepted. No Three.js, animation library, video, artificial scroll spacer or generated figure is required. The prior approved identity and navigation remain intact.
 
 ## Do's and Don'ts
 

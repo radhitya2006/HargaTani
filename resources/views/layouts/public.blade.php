@@ -14,12 +14,12 @@
             x-bind:data-open="navOpen ? 'true' : null" x-bind:inert="!wide && !navOpen"
             x-on:click="if ($event.target.closest('a[href]')) navOpen = false"
             x-on:focusout="if (!$el.contains($event.relatedTarget) && !$refs.publicMenu.contains($event.relatedTarget)) navOpen = false">
-            <a href="{{ route('prices.index') }}" @if(request()->routeIs('prices.*')) aria-current="page" @endif>Harga Pasar</a>
-            <a href="{{ route('catalog.index') }}" @if(request()->routeIs('catalog.*')) aria-current="page" @endif>Hasil Panen</a>
+            <a href="{{ route('market.monitor') }}" @if(request()->routeIs('prices.*', 'market.monitor')) aria-current="page" @endif>Harga Pasar</a>
+            <a href="{{ route('market.compare') }}" @if(request()->routeIs('market.compare')) aria-current="page" @endif>Bandingkan Wilayah</a>
             @can('use-selling-price-calculator')
                 <a href="{{ route('calculator.show') }}" @if(request()->routeIs('calculator.*')) aria-current="page" @endif>Kalkulator Harga</a>
             @endcan
-            <a href="{{ route('home') }}#cara-kerja">Cara Kerja</a>
+            <a href="{{ route('catalog.index') }}" @if(request()->routeIs('catalog.*')) aria-current="page" @endif>Hasil Panen</a>
         </nav>
         <div class="public-header-actions">
             <x-theme-toggle compact />
@@ -47,7 +47,8 @@
                     <div><x-landing-brand class="ht-brand--on-dark" /><p>Harga lebih terbuka.<br>Panen lebih bermakna.</p></div>
                     <nav aria-label="Jelajahi">
                         <strong>Jelajahi</strong>
-                        <a href="{{ route('prices.index') }}">Harga Pasar</a>
+                        <a href="{{ route('market.monitor') }}">Harga Pasar</a>
+                        <a href="{{ route('market.compare') }}">Bandingkan Wilayah</a>
                         <a href="{{ route('catalog.index') }}">Hasil Panen</a>
                         <a href="{{ route('home') }}#cara-kerja">Cara kerja</a>
                     </nav>
