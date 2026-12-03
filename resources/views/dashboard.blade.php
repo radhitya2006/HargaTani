@@ -9,7 +9,7 @@
     ];
 @endphp
 
-<x-dashboard.shell title="Dashboard Admin" eyebrow="Ringkasan Admin"
+<x-dashboard.shell title="Ringkasan Admin"
     description="Pantau akun, produk yang tayang, dan pembaruan harga pasar.">
     <x-slot:actions>
         <flux:button variant="primary" icon-trailing="arrow-right" :href="route('prices.index')">Lihat Harga Pasar</flux:button>

@@ -6,12 +6,11 @@
     ];
 @endphp
 
-<x-dashboard.shell title="Dashboard Petani" eyebrow="Dashboard Petani"
+<x-dashboard.shell title="Dashboard Petani"
     description="Kelola hasil panen, stok, dan pesanan dari pembeli.">
     <x-slot:actions>
         <flux:button variant="primary" icon="plus" :href="route('petani.products.create')" wire:navigate>Tambah Produk</flux:button>
         <flux:button :href="route('orders.index')" wire:navigate>Pesanan Masuk</flux:button>
-        <flux:button :href="route('calculator.show')">Kalkulator Harga Jual</flux:button>
     </x-slot:actions>
 
     <x-dashboard.metrics :metrics="$cards" aria-label="Jumlah produk saya" />

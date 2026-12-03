@@ -3,14 +3,11 @@
         <x-ui.page-heading title="Pesanan Masuk" />
 
         @if ($orders->isEmpty())
-            <x-ui.panel class="max-w-form">
-                @if ($orders->total() > 0)
-                    <p class="text-ink-muted">Halaman ini kosong.</p>
-                    <flux:button class="mt-3" :href="route('orders.index')">Kembali ke halaman pertama</flux:button>
-                @else
-                    <p class="text-ink-muted">Belum ada pesanan masuk.</p>
-                @endif
-            </x-ui.panel>
+            @if ($orders->total() > 0)
+                <x-ui.empty-state icon="clipboard-document-list" title="Halaman ini kosong."><flux:button :href="route('orders.index')">Kembali ke halaman pertama</flux:button></x-ui.empty-state>
+            @else
+                <x-ui.empty-state icon="clipboard-document-list" title="Belum ada pesanan masuk." />
+            @endif
         @else
             <ul class="grid list-none gap-4 md:grid-cols-2">
                 @foreach ($orders as $order)

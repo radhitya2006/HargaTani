@@ -5,6 +5,20 @@ Chart.register(CategoryScale, Filler, LineController, LineElement, LinearScale, 
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 const axisNumber = new Intl.NumberFormat('id-ID');
 
+// Display-only carry forward: imported observations and price calculations stay unchanged.
+export function carryForwardPrices(observations) {
+    let lastObservation = null;
+    return observations.map(observation => {
+        if (observation.price !== null) lastObservation = observation;
+        return {
+            ...observation,
+            price: lastObservation?.price ?? null,
+            carried: observation.price === null && lastObservation !== null,
+            referenceDate: lastObservation?.date ?? null,
+        };
+    });
+}
+
 function chartColors(canvas) {
     const styles = getComputedStyle(canvas);
 
@@ -18,6 +32,7 @@ function chartColors(canvas) {
 
 export function renderMarketChart(canvas) {
     const observations = JSON.parse(canvas.dataset.marketChart);
+    const display = carryForwardPrices(observations);
     const colors = chartColors(canvas);
 
     const chart = new Chart(canvas, {
@@ -25,12 +40,16 @@ export function renderMarketChart(canvas) {
         data: {
             labels: observations.map(({ date }) => date),
             datasets: [{
-                data: observations.map(({ price }) => price),
+                data: display.map(({ price }) => price),
                 borderColor: colors.line,
                 backgroundColor: colors.fill,
                 borderWidth: 2,
                 fill: 'start',
-                pointRadius: observations.length <= 14 ? 3 : 2,
+                stepped: 'after',
+                segment: {
+                    borderDash: ({ p0DataIndex, p1DataIndex }) => display[p0DataIndex].carried || display[p1DataIndex].carried ? [5, 4] : [],
+                },
+                pointRadius: ({ dataIndex }) => display[dataIndex].carried ? 0 : observations.length <= 14 ? 3 : 2,
                 pointHoverRadius: 5,
                 pointBackgroundColor: colors.line,
             }],
@@ -49,7 +68,13 @@ export function renderMarketChart(canvas) {
                 },
             },
             plugins: {
-                tooltip: { callbacks: { label: ({ parsed }) => `${rupiah.format(parsed.y)} / kg` } },
+                tooltip: {
+                    callbacks: {
+                        label: ({ parsed, dataIndex }) => display[dataIndex].carried
+                            ? [`Acuan terakhir: ${rupiah.format(parsed.y)} / kg`, `Dari ${display[dataIndex].referenceDate}. Belum ada pengamatan baru.`]
+                            : `Pengamatan PIHPS: ${rupiah.format(parsed.y)} / kg`,
+                    },
+                },
             },
         },
     });

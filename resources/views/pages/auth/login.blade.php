@@ -1,4 +1,6 @@
-<x-layouts::auth.split title="Masuk" heading="Selamat datang kembali." description="Masuk untuk melanjutkan langkah Anda.">
+<x-layouts::auth.split title="Masuk" heading="Selamat datang kembali." description="Lanjutkan langkah Anda bersama hasil panen Bali.">
+    <x-google-auth-button label="Masuk dengan Google" />
+    <div class="auth-method-divider"><span>atau masuk dengan email</span></div>
     <form method="POST" action="{{ route('login.store') }}" class="ht-auth-form">
         @csrf
 

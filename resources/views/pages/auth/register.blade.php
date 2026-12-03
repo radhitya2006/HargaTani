@@ -1,5 +1,7 @@
-<x-layouts::auth.split title="Daftar" heading="Buat akun HargaTani." description="Bergabung sebagai pembeli atau petani untuk memulai.">
-    <form method="POST" action="{{ route('register.store') }}" class="ht-auth-form">
+<x-layouts::auth.split title="Daftar" heading="Tumbuh bersama HargaTani." description="Bergabung sebagai pembeli atau petani. Mulai dari hasil panen di sekitar Anda.">
+    <x-google-auth-button label="Daftar dengan Google" />
+    <div class="auth-method-divider"><span>atau daftar dengan email</span></div>
+    <form method="POST" action="{{ route('register.store') }}" class="ht-auth-form auth-registration-form">
         @csrf
 
         <flux:input
@@ -22,11 +24,9 @@
             placeholder="nama@email.com"
         />
 
-        <flux:select name="role" label="Daftar sebagai" required>
-            <option value="pembeli" @selected(old('role', 'pembeli') === 'pembeli')>Pembeli</option>
-            <option value="petani" @selected(old('role') === 'petani')>Petani</option>
-        </flux:select>
+        <x-auth-role-picker :value="old('role', 'pembeli')" />
 
+        <div class="auth-password-grid">
         <flux:input
             name="password"
             label="Kata sandi"
@@ -37,7 +37,6 @@
             passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
             viewable
         />
-
         <flux:input
             name="password_confirmation"
             label="Konfirmasi kata sandi"
@@ -48,6 +47,9 @@
             passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
             viewable
         />
+        </div>
+
+        <p class="auth-service-note">Setelah mendaftar, akun langsung dapat digunakan.</p>
 
         <flux:button type="submit" variant="primary" icon:trailing="arrow-right" class="ht-auth-submit" data-test="register-user-button">
             Buat akun

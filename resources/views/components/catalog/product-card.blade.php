@@ -6,7 +6,7 @@
 @endphp
 
 <article @class([
-    'ht-card grid min-w-0',
+    'ht-card catalog-product grid min-w-0',
     'bg-surface!' => $catalog,
     'hover:border-control-line! hover:shadow-md motion-safe:transition motion-safe:hover:-translate-y-1' => $hover,
 ])>

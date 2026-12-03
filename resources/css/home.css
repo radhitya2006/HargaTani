@@ -1,5 +1,5 @@
 /* White glass is a photographic surface; working data elsewhere stays opaque. */
-.ht-public, .ht-auth {
+.ht-public, .ht-auth, .ht-app {
     --glass-solid: #f7faf3;
     --glass-fill: #ffffffe0;
     --glass-edge: #ffffffc7;
@@ -8,7 +8,7 @@
     --glass-line: #163e3224;
     --glass-shadow: 0 12px 36px #092b1a18;
 }
-.dark :is(.ht-public, .ht-auth) {
+.dark :is(.ht-public, .ht-auth, .ht-app) {
     --glass-solid: #eaf1e4;
     --glass-fill: #eaf1e4ed;
     --glass-edge: #ffffff94;
@@ -117,7 +117,6 @@
 .ht-public .home-button-citron:hover { background: #eafa9f; }
 .home-text-action { display: inline-flex; align-items: center; gap: .65rem; min-height: 48px; font-size: .875rem; font-weight: 650; text-decoration: underline; text-underline-offset: .4em; }
 .home-text-action:hover { text-decoration-thickness: 2px; }
-.home-image-credit { position: absolute; right: 0; bottom: 1rem; color: #fffef5; font-size: .625rem; padding: .35rem .5rem; background: #102d2199; border-radius: .25rem; }
 .home-opening :focus-visible { outline-color: #ddee79; }
 .home-market-board { padding: 1.1rem 1.75rem 1.25rem; border-radius: 1rem; scroll-margin-top: 104px; }
 .home-market-board :focus-visible { outline-color: #163e32; }
@@ -151,7 +150,6 @@
 .home-commodity-choice:hover { background: var(--soft); }
 .home-commodity-choice:has(input:checked) { background: #ddee79; color: #163e32; border-color: transparent; border-radius: .5rem; }
 .home-commodity-choice:focus-within { outline: 3px solid var(--color-primary); outline-offset: 3px; }
-.home-photo-note { margin-top: 1rem; color: var(--muted); font-size: .6875rem; line-height: 1.8; }
 .home-commodity-panels { min-width: 0; }
 .home-commodity-panel { display: none; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.75rem; align-items: center; }
 .home-commodity:has(#commodity-bawang-merah:checked) #panel-bawang-merah,
@@ -216,7 +214,6 @@
     .home-hero-copy > p { font-size: 1rem; margin-top: 1.25rem; max-width: 31rem; }
     .home-desktop-break { display: none; }
     .home-hero-actions { margin-top: 1.5rem; gap: .5rem 1rem; }
-    .home-image-credit { font-size: .5625rem; bottom: 1rem; }
     .home-market-board { padding: 1rem; }
     .home-price-columns { grid-template-columns: minmax(0, 1fr); }
     .home-price-columns > article { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1rem; padding: .75rem 0; border-right: 0; border-bottom: 1px solid var(--glass-line); }
@@ -236,7 +233,6 @@
     .home-commodity { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
     .home-commodity-choices { gap: .25rem; }
     .home-commodity-choice { min-height: 56px; padding: .75rem 1rem; }
-    .home-photo-note { margin-top: .75rem; }
     .home-commodity-panel { gap: 1.25rem; }
     .home-commodity-photo { min-height: 240px; max-height: 280px; }
     .home-commodity-data { padding-inline: .25rem; }
@@ -301,7 +297,6 @@
 .harvest-story-detail img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .harvest-story-caption { position: absolute; left: 1.25rem; bottom: 7rem; max-width: 65%; padding: 1.25rem 1.5rem; border-radius: .75rem; }
 .harvest-story-caption span { display: block; font-family: 'Bricolage Grotesque', var(--font-sans); font-size: clamp(1.35rem, 2vw, 1.75rem); font-weight: 650; line-height: 1.2; letter-spacing: -.02em; }
-.harvest-story-media figcaption { position: absolute; bottom: 0; left: 0; right: 0; font-size: .6875rem; line-height: 1.8; color: var(--color-ink-muted); max-width: 52ch; }
 .harvest-story-intro { margin-top: 1.25rem; color: var(--color-ink-muted); font-size: .9375rem; line-height: 1.8; max-width: 42ch; }
 .harvest-story-copy ol { margin-top: 2rem; border-top: 1px solid var(--color-line); }
 .harvest-story-copy li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) 44px; gap: .875rem; align-items: start; padding-block: 1.4rem; border-bottom: 1px solid var(--color-line); }

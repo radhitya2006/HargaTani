@@ -44,7 +44,10 @@ final class PihpsBaliPrices
                 Sleep::for(1)->second();
             }
 
-            $data = Http::acceptJson()->connectTimeout(5)->timeout(15)
+            $data = Http::acceptJson()->withHeaders([
+                'X-Requested-With' => 'XMLHttpRequest',
+                'Referer' => self::SOURCE_URL,
+            ])->connectTimeout(5)->timeout(15)
                 ->retry(2, 1000, static fn (Throwable $e): bool => $e instanceof ConnectionException
                     || ($e instanceof RequestException && $e->response->serverError()))
                 ->get(self::ENDPOINT, [

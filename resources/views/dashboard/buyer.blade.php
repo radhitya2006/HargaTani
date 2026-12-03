@@ -6,7 +6,7 @@
     ];
 @endphp
 
-<x-dashboard.shell title="Dashboard Pembeli" eyebrow="Selamat datang di ruang Anda"
+<x-dashboard.shell title="Dashboard Pembeli"
     description="Temukan hasil panen lokal untuk kebutuhan Anda hari ini.">
     <x-slot:actions>
         <flux:button variant="primary" icon-trailing="arrow-right" :href="route('catalog.index')">Jelajahi Hasil Panen</flux:button>
@@ -17,9 +17,9 @@
     <x-dashboard.section id="pesanan-aktif" heading-id="active-orders-heading" title="Pesanan aktif Anda"
         :href="route('orders.index')" link-label="Semua pesanan" class="scroll-mt-24" tabindex="-1">
         @if ($orders->isEmpty())
-            <x-dashboard.empty icon="shopping-bag" title="Belum ada pesanan aktif.">
-                Pesanan yang menunggu atau sudah diterima petani akan tampil di sini.
-            </x-dashboard.empty>
+            <x-ui.empty-state icon="shopping-bag" title="Belum ada pesanan aktif." description="Pesanan yang menunggu atau sudah diterima petani akan tampil di sini.">
+                <flux:button :href="route('catalog.index')">Jelajahi Hasil Panen</flux:button>
+            </x-ui.empty-state>
         @else
             <ul class="space-y-4">
                 @foreach ($orders as $order)
@@ -31,9 +31,7 @@
 
     <x-dashboard.section heading-id="recent-harvest-heading" title="Terbaru dari kebun lokal">
         @if ($products->isEmpty())
-            <x-ui.panel>
-                <p class="text-ink-muted">Belum ada hasil panen dengan stok tersedia.</p>
-            </x-ui.panel>
+            <x-ui.empty-state icon="cube" title="Belum ada hasil panen dengan stok tersedia." />
         @else
             <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ($products as $product)

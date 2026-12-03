@@ -1,4 +1,4 @@
-<div class="grid min-w-0 gap-5 md:grid-cols-[12rem_minmax(0,1fr)] md:items-start">
+<div class="settings-shell grid min-w-0 gap-5 md:grid-cols-[12rem_minmax(0,1fr)] md:items-start">
     <div class="rounded-panel border border-line bg-surface p-2">
         <flux:navlist aria-label="{{ __('Settings') }}">
             <flux:navlist.item class="min-h-11" :href="route('profile.edit')" wire:navigate>{{ __('Profile') }}</flux:navlist.item>

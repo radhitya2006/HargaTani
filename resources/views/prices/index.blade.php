@@ -13,7 +13,7 @@
     }
 @endphp
 
-<x-layouts::public title="Harga Pasar">
+<x-layouts::browse title="Harga Pasar">
     <div class="ht-wrap market-page">
         <header class="market-header">
             <div class="market-title">
@@ -39,12 +39,20 @@
         @endif
 
         <form action="{{ route('prices.index') }}" method="GET" class="ht-card market-filters" aria-label="Filter harga pasar">
-            <x-market-select name="komoditas" label="Komoditas" :options="array_map(fn ($item) => $item['name'], $commodities)" :value="$commodity" searchable />
+            <x-market-select name="komoditas" label="Komoditas" :options="array_map(fn ($item) => $item['name'], $commodities)" :images="array_map(fn ($item) => asset('images/remake/'.$item['image']), $commodities)" :value="$commodity" searchable />
             <x-market-select name="daerah" label="Daerah" :options="array_map(fn ($area) => $area['name'], $regions)" :value="$region" hint="Wilayah pantauan PIHPS" />
             <x-market-select name="periode" label="Periode" :options="array_combine($periods, array_map(fn ($period) => $period.' hari', $periods))" :value="$days" />
             <button class="ht-button ht-primary market-filter-submit" type="submit"><flux:icon.adjustments-horizontal class="size-4" /> Terapkan filter</button>
             <p class="market-filter-note">{{ count($commodities) }} komoditas &amp; varian · Harga per kg</p>
         </form>
+
+        <section class="market-commodity-heading" aria-labelledby="market-commodity-title">
+            <img src="{{ asset('images/remake/'.$commodities[$commodity]['image']) }}" alt="Ilustrasi {{ strtolower($name) }}" width="160" height="120">
+            <div>
+                <h2 id="market-commodity-title">{{ $name }}</h2>
+                <p>Referensi harga eceran {{ $regions[$region]['name'] }} per kilogram. Harga jual petani dapat berbeda.</p>
+            </div>
+        </section>
 
         @if ($latest === null)
             <section class="ht-card market-history" role="status">
@@ -98,8 +106,12 @@
                 <p id="market-chart-fallback" hidden>Grafik tidak dapat dimuat. Buka tabel riwayat untuk melihat harga per tanggal.</p>
                 <noscript><p>Aktifkan JavaScript untuk menampilkan grafik. Harga per tanggal tersedia pada tabel riwayat.</p></noscript>
             </div>
+            <div class="market-chart-key" aria-label="Keterangan grafik">
+                <span class="market-chart-observed">Pengamatan PIHPS</span>
+                <span class="market-chart-carried">Harga terakhir diteruskan</span>
+            </div>
             <p id="market-history-source" class="market-note">
-                Sumber <a href="{{ $sourceUrl }}" class="ht-link">PIHPS Bank Indonesia</a> · {{ count($observations) }} pengamatan. Jeda grafik menunjukkan tanggal tanpa pengamatan.
+                Sumber <a href="{{ $sourceUrl }}" class="ht-link">PIHPS Bank Indonesia</a> · {{ count($observations) }} pengamatan. Garis putus-putus meneruskan harga terakhir pada tanggal tanpa pengamatan, bukan data harga baru.
             </p>
 
             <details class="market-table">
@@ -168,4 +180,4 @@
         @endif
 
     </div>
-</x-layouts::public>
+</x-layouts::browse>

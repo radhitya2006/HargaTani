@@ -3,6 +3,7 @@
 use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MarketChatController;
 use App\Http\Controllers\MarketPriceController;
@@ -12,6 +13,13 @@ use App\Http\Controllers\SellingPriceCalculatorController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::middleware('guest')->group(function () {
+    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->middleware('throttle:10,1,google-auth:')->name('google.redirect');
+    Route::get('/auth/google/complete', [GoogleAuthController::class, 'complete'])->name('google.complete');
+    Route::post('/auth/google/complete', [GoogleAuthController::class, 'store'])->middleware('throttle:6,1,google-signup:')->name('google.store');
+});
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:10,1,google-auth:')->name('google.callback');
+Route::get('/auth/google/link', [GoogleAuthController::class, 'link'])->middleware(['auth', 'password.confirm', 'throttle:6,1,google-link:'])->name('google.link');
 Route::get('/harga', MarketPriceController::class)->name('prices.index');
 Route::middleware('can:use-selling-price-calculator')->group(function () {
     Route::get('/kalkulator', [SellingPriceCalculatorController::class, 'show'])->name('calculator.show');

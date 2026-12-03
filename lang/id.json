@@ -36,5 +36,10 @@
     "Email": "Alamat email",
     "This is a secure area of the application. Please confirm your password before continuing.": "Masukkan kata sandi Anda sebelum melanjutkan.",
     "Confirm": "Konfirmasi",
-    "Toggle password visibility": "Tampilkan atau sembunyikan kata sandi"
+    "Toggle password visibility": "Tampilkan atau sembunyikan kata sandi",
+    "Delete account": "Hapus akun",
+    "Delete your account and all of its resources": "Hapus akun dan seluruh datanya",
+    "Are you sure you want to delete your account?": "Yakin ingin menghapus akun?",
+    "Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.": "Akun dan seluruh datanya akan dihapus secara permanen. Masukkan kata sandi untuk mengonfirmasi penghapusan akun.",
+    "Cancel": "Batal"
 }

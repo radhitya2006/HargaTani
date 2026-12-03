@@ -24,21 +24,13 @@
         </nav>
 
         @if ($orders->isEmpty())
-            <x-ui.panel class="border-dashed py-12! text-center shadow-none!">
-                <flux:icon.shopping-bag class="mx-auto mb-3 size-8 text-primary" aria-hidden="true" />
-                @if ($orders->total() > 0)
-                    <h2 class="font-semibold">Halaman ini kosong</h2>
-                    <flux:button class="mt-4" :href="$orders->url(1)" wire:navigate>Kembali ke halaman pertama</flux:button>
-                @elseif ($hasOrders)
-                    <h2 class="font-semibold">Tidak ada pesanan dengan status ini</h2>
-                    <p class="mt-2 text-sm text-ink-muted">Pilih status lain untuk melihat pesanan Anda.</p>
-                    <flux:button class="mt-4" :href="route('orders.index')" wire:navigate>Lihat semua pesanan</flux:button>
-                @else
-                    <h2 class="font-semibold">Belum ada pesanan</h2>
-                    <p class="mt-2 text-sm text-ink-muted">Anda belum membuat pesanan.</p>
-                    <flux:button class="mt-4" :href="route('catalog.index')">Jelajahi Hasil Panen</flux:button>
-                @endif
-            </x-ui.panel>
+            @if ($orders->total() > 0)
+                <x-ui.empty-state icon="shopping-bag" title="Halaman ini kosong"><flux:button :href="$orders->url(1)" wire:navigate>Kembali ke halaman pertama</flux:button></x-ui.empty-state>
+            @elseif ($hasOrders)
+                <x-ui.empty-state icon="shopping-bag" title="Tidak ada pesanan dengan status ini" description="Pilih status lain untuk melihat pesanan Anda."><flux:button :href="route('orders.index')" wire:navigate>Lihat semua pesanan</flux:button></x-ui.empty-state>
+            @else
+                <x-ui.empty-state icon="shopping-bag" title="Belum ada pesanan" description="Anda belum membuat pesanan."><flux:button :href="route('catalog.index')">Jelajahi Hasil Panen</flux:button></x-ui.empty-state>
+            @endif
         @else
             <h2 id="buyer-orders-heading" class="sr-only">Daftar pesanan</h2>
             <ul class="space-y-4" aria-labelledby="buyer-orders-heading">

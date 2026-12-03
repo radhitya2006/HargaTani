@@ -9,7 +9,7 @@
     ];
 @endphp
 
-<x-layouts::public title="Kalkulator Harga Jual">
+<x-layouts::browse title="Kalkulator Harga Jual">
     <div class="ht-wrap market-page">
         <header class="market-header">
             <div class="market-title">
@@ -113,4 +113,4 @@
             </section>
         </div>
     </div>
-</x-layouts::public>
+</x-layouts::browse>

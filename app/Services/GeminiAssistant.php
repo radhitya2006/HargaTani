@@ -156,7 +156,7 @@ final class GeminiAssistant
     }
 
     /** @param array<string, mixed> $decoded
-     * @param list<string> $allowed
+     * @param  list<string>  $allowed
      * @return list<string>|null
      */
     private function validatedSelection(array $decoded, string $key, array $allowed): ?array
