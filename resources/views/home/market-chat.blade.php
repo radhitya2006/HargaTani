@@ -3,7 +3,7 @@
 
 <details id="tanya-harga-pasar" class="ht-card market-chat group mt-6 min-w-0 scroll-mt-20"
     @if (GeminiAssistant::available())
-        data-market-chat data-url="{{ route('ai.market-chat') }}" data-csrf="{{ csrf_token() }}"
+        open data-market-chat data-url="{{ route('ai.market-chat') }}" data-csrf="{{ csrf_token() }}"
     @endif>
     <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-panel p-4 sm:px-6 [&::-webkit-details-marker]:hidden">
         <div class="min-w-0">

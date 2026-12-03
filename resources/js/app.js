@@ -1,6 +1,7 @@
 import './order-form.js';
 import './market-chat.js';
 import './market-select.js';
+import './product-description.js';
 
 const chart = document.querySelector('[data-market-chart]');
 
@@ -12,6 +13,20 @@ if (chart) {
             document.querySelector('#market-chart-fallback').hidden = false;
         });
 }
+
+function initializeFieldWidgets() {
+    if (document.querySelector('[data-field-map-editor], [data-field-map-view]')) {
+        import('./field-map.js');
+    }
+
+    const ndviChart = document.querySelector('[data-field-ndvi-chart]');
+    if (ndviChart) {
+        import('./field-ndvi-chart.js').then(({ renderFieldNdviChart }) => renderFieldNdviChart(ndviChart));
+    }
+}
+
+initializeFieldWidgets();
+document.addEventListener('livewire:navigated', initializeFieldWidgets);
 
 if ('IntersectionObserver' in window) {
     const revealObserver = new IntersectionObserver((entries) => {

@@ -42,6 +42,7 @@ final class ProductRequest extends FormRequest
             'harvested_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'district' => ['required', Rule::in(BaliDistricts::ALL)],
             'pickup_location' => ['required', 'string', 'max:250'],
+            'description_ai_generated' => ['sometimes', 'boolean'],
         ];
     }
 

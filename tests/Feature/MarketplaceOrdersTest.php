@@ -294,6 +294,65 @@ final class MarketplaceOrdersTest extends TestCase
         $this->assertSame('2.25', $this->listing->refresh()->stock_kg);
     }
 
+    public function test_buyer_can_order_with_delivery_address_and_contact_while_keeping_privacy_until_accepted(): void
+    {
+        $buyer = User::factory()->create(['role' => Role::Pembeli, 'name' => 'Pembeli Baru']);
+        $create = route('orders.create', $this->listing);
+        $store = route('orders.store', $this->listing);
+
+        $this->actingAs($buyer)->from($create)->post($store, $this->payload([
+            'fulfillment_method' => Order::FULFILLMENT_DELIVERY,
+        ]))->assertRedirect($create)->assertSessionHasErrors(['delivery_district', 'delivery_address']);
+
+        $payload = $this->payload([
+            'fulfillment_method' => Order::FULFILLMENT_DELIVERY,
+            'delivery_district' => 'Denpasar',
+            'delivery_address' => 'Jl. Diponegoro No. 10, Denpasar',
+            'buyer_contact' => '081234567890',
+        ]);
+        $this->post($store, $payload)->assertSessionHasNoErrors();
+        $order = Order::query()->where('submission_token', $payload['submission_token'])->sole();
+        $show = route('orders.show', $order);
+
+        $this->assertSame('Denpasar', $buyer->refresh()->district);
+        $this->assertSame('Jl. Diponegoro No. 10, Denpasar', $buyer->address);
+        $this->assertSame('081234567890', $buyer->transaction_contact);
+
+        $this->actingAs($this->farmer)->get($show)->assertOk()
+            ->assertSee('Antar ke alamat pembeli')
+            ->assertSee('Denpasar')
+            ->assertDontSee('Jl. Diponegoro No. 10, Denpasar')
+            ->assertDontSee('081234567890');
+
+        $this->patch(route('orders.update', [$order, OrderStatus::Accepted]))->assertRedirect($show);
+        $this->get($show)->assertOk()
+            ->assertSee('Jl. Diponegoro No. 10, Denpasar')
+            ->assertSee('081234567890');
+
+        $this->actingAs($buyer)->patch(route('orders.update', [$order, OrderStatus::Completed]))->assertRedirect($show);
+        $this->actingAs($this->farmer)->get($show)->assertOk()
+            ->assertDontSee('Jl. Diponegoro No. 10, Denpasar')
+            ->assertDontSee('081234567890');
+    }
+
+    public function test_farmer_can_filter_incoming_orders_and_provide_optional_rejection_reason(): void
+    {
+        $pending = $this->place();
+        $rejected = $this->place();
+
+        $this->actingAs($this->farmer)->patch(route('orders.update', [$rejected, OrderStatus::Rejected]), [
+            'reason' => 'Stok di kebun rusak karena hujan.',
+        ])->assertRedirect(route('orders.show', $rejected));
+
+        $this->get(route('orders.show', $rejected))->assertOk()->assertSee('Stok di kebun rusak karena hujan.');
+        $this->get(route('orders.index', ['status' => 'menunggu']))->assertOk()
+            ->assertSee(route('orders.show', $pending))
+            ->assertDontSee(route('orders.show', $rejected));
+        $this->get(route('orders.index', ['status' => 'ditolak']))->assertOk()
+            ->assertSee(route('orders.show', $rejected))
+            ->assertDontSee(route('orders.show', $pending));
+    }
+
     /** @param array<string, mixed> $overrides */
     private function place(array $overrides = []): Order
     {

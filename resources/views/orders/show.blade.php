@@ -37,6 +37,18 @@
                     <dt class="text-ink-muted">Total pesanan</dt>
                     <dd class="mt-1 font-semibold tabular-nums">{{ $order->formattedTotal() }}</dd>
                 </div>
+                <div class="col-span-2">
+                    <dt class="text-ink-muted">Metode penerimaan</dt>
+                    <dd class="mt-1 font-semibold">{{ $order->fulfillmentLabel() }}</dd>
+                    @if ($order->isDelivery() && $order->delivery_district)
+                        <dd class="mt-1 text-ink-muted">
+                            Tujuan: {{ $order->delivery_district }}, Bali
+                            @if ($order->delivery_address && (! $isFarmer || $canViewContact))
+                                — {{ $order->delivery_address }}
+                            @endif
+                        </dd>
+                    @endif
+                </div>
                 @if (filled($order->notes))
                     <div class="col-span-2">
                         <dt class="text-ink-muted">Catatan pembeli</dt>
@@ -48,10 +60,16 @@
 
         @if ($canViewContact)
             <x-ui.panel>
-                <h2 class="text-lg font-semibold">Kontak dan pengambilan</h2>
-                <p class="mt-2 break-words">{{ $party?->transaction_contact ?: 'Kontak transaksi belum diisi.' }}</p>
-                <p class="mt-2 break-words text-sm text-ink-muted">{{ $order->product->pickup_location }}, {{ $order->product->district }}, Bali</p>
-                <p class="mt-2 text-sm text-ink-muted">Sepakati pembayaran dan pengambilan langsung dengan {{ $isFarmer ? 'pembeli' : 'petani' }}.</p>
+                <h2 class="text-lg font-semibold">{{ $order->isDelivery() ? 'Kontak dan alamat pengiriman' : 'Kontak dan pengambilan' }}</h2>
+                <p class="mt-2 break-words">{{ $partyContact ?: 'Kontak transaksi belum diisi.' }}</p>
+                @if ($order->isDelivery())
+                    <p class="mt-2 break-words text-sm text-ink-muted">
+                        Alamat tujuan: {{ $order->delivery_address }}, {{ $order->delivery_district }}, Bali
+                    </p>
+                @else
+                    <p class="mt-2 break-words text-sm text-ink-muted">{{ $order->product->pickup_location }}, {{ $order->product->district }}, Bali</p>
+                @endif
+                <p class="mt-2 text-sm text-ink-muted">Sepakati pembayaran dan {{ $order->isDelivery() ? 'pengantaran' : 'pengambilan' }} langsung dengan {{ $isFarmer ? 'pembeli' : 'petani' }}.</p>
                 @unless (auth()->user()->transaction_contact)
                     <flux:button size="sm" class="mt-3" :href="route('profile.edit')">Isi kontak transaksi Anda</flux:button>
                 @endunless
@@ -68,17 +86,22 @@
                         Pesanan dapat dibatalkan selama masih menunggu.
                     @endif
                 </p>
-                <div class="mt-4 flex flex-wrap gap-3">
+                <div class="mt-4 flex flex-wrap items-start gap-3">
                     @if ($isFarmer)
                         <form method="POST" action="{{ route('orders.update', [$order, OrderStatus::Accepted]) }}">
                             @csrf
                             @method('PATCH')
                             <flux:button type="submit" variant="primary">Terima pesanan</flux:button>
                         </form>
-                        <form method="POST" action="{{ route('orders.update', [$order, OrderStatus::Rejected]) }}">
+                        <form method="POST" action="{{ route('orders.update', [$order, OrderStatus::Rejected]) }}" class="flex flex-col gap-2">
                             @csrf
                             @method('PATCH')
                             <flux:button type="submit">Tolak pesanan</flux:button>
+                            <details>
+                                <summary class="cursor-pointer text-xs text-ink-muted">Sertakan alasan penolakan (opsional)</summary>
+                                <input type="text" name="reason" maxlength="500" placeholder="Mis. stok rusak atau lokasi terlalu jauh"
+                                    class="mt-2 min-h-10 w-full rounded-control border border-control-line bg-surface px-3 text-sm">
+                            </details>
                         </form>
                     @else
                         <form method="POST" action="{{ route('orders.update', [$order, OrderStatus::Cancelled]) }}">

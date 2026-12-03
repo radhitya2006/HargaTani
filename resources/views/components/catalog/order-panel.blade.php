@@ -4,6 +4,14 @@
     $canOrder = Gate::allows('create', \App\Models\Order::class);
     $isGuest = auth()->guest();
     $stock = \Brick\Math\BigDecimal::of($product->stock_kg);
+    $buyer = auth()->user();
+    $selectedFulfillment = old('fulfillment_method', \App\Models\Order::FULFILLMENT_PICKUP);
+    $selectedFulfillment = in_array($selectedFulfillment, [\App\Models\Order::FULFILLMENT_PICKUP, \App\Models\Order::FULFILLMENT_DELIVERY], true)
+        ? $selectedFulfillment
+        : \App\Models\Order::FULFILLMENT_PICKUP;
+    $selectedDeliveryDistrict = old('delivery_district', $buyer?->district);
+    $selectedDeliveryAddress = old('delivery_address', $buyer?->address);
+    $enteredContact = old('buyer_contact', $buyer?->transaction_contact);
 @endphp
 
 <section class="ht-card product-order-panel" aria-label="Pemesanan hasil panen">
@@ -82,6 +90,77 @@
                 </div>
 
                 @if ($canOrder)
+                    <fieldset class="grid gap-2">
+                        <legend class="text-sm font-semibold">Metode penerimaan</legend>
+                        <div class="grid gap-2 sm:grid-cols-2">
+                            <label class="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-control border border-control-line bg-surface px-3 py-2.5 text-sm">
+                                <input type="radio" name="fulfillment_method" value="{{ \App\Models\Order::FULFILLMENT_PICKUP }}"
+                                    class="mt-0.5 accent-[var(--forest)]"
+                                    @checked($selectedFulfillment === \App\Models\Order::FULFILLMENT_PICKUP)>
+                                <span>
+                                    <strong class="block font-semibold">Ambil di lokasi</strong>
+                                    <span class="text-xs text-[var(--muted)]">{{ $product->district }}, Bali</span>
+                                </span>
+                            </label>
+                            <label class="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-control border border-control-line bg-surface px-3 py-2.5 text-sm">
+                                <input type="radio" name="fulfillment_method" value="{{ \App\Models\Order::FULFILLMENT_DELIVERY }}"
+                                    class="mt-0.5 accent-[var(--forest)]"
+                                    @checked($selectedFulfillment === \App\Models\Order::FULFILLMENT_DELIVERY)>
+                                <span>
+                                    <strong class="block font-semibold">Minta diantar</strong>
+                                    <span class="text-xs text-[var(--muted)]">Ke alamat Anda di Bali</span>
+                                </span>
+                            </label>
+                        </div>
+                        @error('fulfillment_method')
+                            <p class="text-sm text-danger">{{ $message }}</p>
+                        @enderror
+                    </fieldset>
+
+                    <div class="grid gap-3 rounded-control border border-line bg-background p-3" data-delivery-fields
+                        @if ($selectedFulfillment !== \App\Models\Order::FULFILLMENT_DELIVERY) hidden @endif>
+                        <div class="grid gap-1">
+                            <label for="order-delivery-district" class="text-sm font-semibold">Kabupaten/kota tujuan</label>
+                            <select id="order-delivery-district" name="delivery_district"
+                                class="min-h-11 w-full rounded-control border border-control-line bg-surface px-3 text-sm"
+                                @disabled($selectedFulfillment !== \App\Models\Order::FULFILLMENT_DELIVERY)
+                                @required($selectedFulfillment === \App\Models\Order::FULFILLMENT_DELIVERY)>
+                                <option value="">Pilih kabupaten/kota</option>
+                                @foreach (\App\Support\BaliDistricts::ALL as $districtOption)
+                                    <option value="{{ $districtOption }}" @selected($selectedDeliveryDistrict === $districtOption)>{{ $districtOption }}</option>
+                                @endforeach
+                            </select>
+                            @error('delivery_district')
+                                <p class="text-sm text-danger">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="grid gap-1">
+                            <label for="order-delivery-address" class="text-sm font-semibold">Alamat pengiriman lengkap</label>
+                            <textarea id="order-delivery-address" name="delivery_address" rows="2" maxlength="250"
+                                placeholder="Nama jalan, desa/banjar, atau patokan lokasi"
+                                class="w-full rounded-control border border-control-line bg-surface px-3 py-2 text-sm"
+                                @disabled($selectedFulfillment !== \App\Models\Order::FULFILLMENT_DELIVERY)
+                                @required($selectedFulfillment === \App\Models\Order::FULFILLMENT_DELIVERY)>{{ is_scalar($selectedDeliveryAddress) ? $selectedDeliveryAddress : '' }}</textarea>
+                            @error('delivery_address')
+                                <p class="text-sm text-danger">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <div class="grid gap-1">
+                        <label for="order-buyer-contact" class="text-sm font-semibold">Nomor WhatsApp / telepon Anda</label>
+                        <input id="order-buyer-contact" name="buyer_contact" type="text" maxlength="120"
+                            value="{{ is_scalar($enteredContact) ? $enteredContact : '' }}"
+                            placeholder="Contoh: 081234567890"
+                            class="min-h-11 w-full rounded-control border border-control-line bg-surface px-3 text-sm"
+                            @if (blank($buyer?->transaction_contact)) required @endif>
+                        <p class="text-xs text-[var(--muted)]">Hanya dibagikan ke petani setelah pesanan berstatus Diterima.</p>
+                        @error('buyer_contact')
+                            <p class="text-sm text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     <details @if (filled(old('notes')) || $errors->has('notes')) open @endif>
                         <summary class="w-fit cursor-pointer text-sm text-[var(--muted)]">Catatan untuk petani (opsional)</summary>
                         <flux:textarea name="notes" label="Catatan untuk petani" rows="3" maxlength="500" class="mt-3">{{ is_string(old('notes')) ? old('notes') : '' }}</flux:textarea>

@@ -7,12 +7,14 @@ use App\Enums\Role;
 use App\Models\Order;
 use App\Models\Product;
 use App\Services\MarketplaceOrders;
+use App\Support\BaliDistricts;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 final class OrderController extends Controller
 {
@@ -20,16 +22,25 @@ final class OrderController extends Controller
     {
         Gate::authorize('viewAny', Order::class);
         $user = $request->user();
+        $requestedStatus = $request->query('status');
+        $status = is_string($requestedStatus) ? OrderStatus::tryFrom(strtolower($requestedStatus)) : null;
+        $statusQuery = $status ? ['status' => $status->value] : [];
 
         if ($user->role === Role::Petani) {
+            $ownedOrders = Order::query()->where('farmer_id', $user->id);
+            $filteredOrders = clone $ownedOrders;
+            if ($status !== null) {
+                $filteredOrders->where('status', $status);
+            }
+            $orders = $filteredOrders->with(['product:id,name', 'buyer:id,name'])->latest('id')->paginate(12)->appends($statusQuery);
+
             return view('orders.index', [
-                'orders' => Order::query()->where('farmer_id', $user->id)
-                    ->with(['product:id,name', 'buyer:id,name'])->latest('id')->paginate(12),
+                'orders' => $orders,
+                'status' => $status,
+                'hasOrders' => $orders->total() > 0 || ($status !== null && $ownedOrders->exists()),
             ]);
         }
 
-        $requestedStatus = $request->query('status');
-        $status = is_string($requestedStatus) ? OrderStatus::tryFrom(strtolower($requestedStatus)) : null;
         $ownedOrders = Order::query()->where('buyer_id', $user->id);
         $filteredOrders = clone $ownedOrders;
 
@@ -37,7 +48,6 @@ final class OrderController extends Controller
             $filteredOrders->where('status', $status);
         }
 
-        $statusQuery = $status ? ['status' => $status->value] : [];
         $orders = $filteredOrders->with(['product:id,name', 'farmer:id,name'])->latest('id')->paginate(12)->appends($statusQuery);
         $publicPhotoIds = $orders->isEmpty() ? [] : Product::query()->published()
             ->whereKey($orders->getCollection()->pluck('product_id')->all())->pluck('id')->all();
@@ -71,17 +81,30 @@ final class OrderController extends Controller
             'price_per_kg' => ['required', 'integer', 'min:1', 'max:9999999999'],
             'submission_token' => ['required', 'uuid'],
             'notes' => ['nullable', 'string', 'max:500'],
+            'fulfillment_method' => ['sometimes', 'string', Rule::in([Order::FULFILLMENT_PICKUP, Order::FULFILLMENT_DELIVERY])],
+            'delivery_district' => ['nullable', 'required_if:fulfillment_method,'.Order::FULFILLMENT_DELIVERY, Rule::in(BaliDistricts::ALL)],
+            'delivery_address' => ['nullable', 'required_if:fulfillment_method,'.Order::FULFILLMENT_DELIVERY, 'string', 'max:250'],
+            'buyer_contact' => ['nullable', 'string', 'max:120'],
         ], [
             'quantity_kg.*' => 'Masukkan jumlah 0,01–99.999.999,99 kg dengan paling banyak dua angka desimal.',
             'price_per_kg.*' => 'Muat ulang halaman untuk melihat harga yang berlaku.',
             'submission_token.*' => 'Muat ulang halaman sebelum mengirim pesanan.',
             'notes.string' => 'Catatan harus berupa teks.',
             'notes.max' => 'Catatan maksimal 500 karakter.',
+            'fulfillment_method.*' => 'Pilih metode pengambilan atau pengantaran yang tersedia.',
+            'delivery_district.*' => 'Pilih kabupaten/kota tujuan pengiriman di Bali.',
+            'delivery_address.required_if' => 'Masukkan alamat pengiriman lengkap jika memilih pengantaran.',
+            'delivery_address.max' => 'Alamat pengiriman maksimal 250 karakter.',
+            'buyer_contact.max' => 'Kontak pembeli maksimal 120 karakter.',
         ]);
 
         $order = $orders->place(
             $request->user(), $product, (string) $data['quantity_kg'],
             (int) $data['price_per_kg'], $data['submission_token'], $data['notes'] ?? null,
+            $data['fulfillment_method'] ?? Order::FULFILLMENT_PICKUP,
+            $data['delivery_district'] ?? null,
+            $data['delivery_address'] ?? null,
+            $data['buyer_contact'] ?? null,
         );
 
         $request->session()->flash('status', 'Pesanan terkirim.');
@@ -103,12 +126,16 @@ final class OrderController extends Controller
             'statusChanges' => fn ($history) => $history->with('actor:id,name')->orderBy('id'),
         ]);
         $party = $isFarmer ? $order->buyer : $order->farmer;
+        $partyContact = $canViewContact
+            ? ($isFarmer ? ($order->buyer_contact ?: $party?->transaction_contact) : $party?->transaction_contact)
+            : null;
 
         return response()->view('orders.show', [
             'order' => $order,
             'isFarmer' => $isFarmer,
             'party' => $party,
             'canViewContact' => $canViewContact,
+            'partyContact' => $partyContact,
         ])->header('Cache-Control', 'private, no-store');
     }
 

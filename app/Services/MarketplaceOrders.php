@@ -18,8 +18,12 @@ final class MarketplaceOrders
 {
     public function place(
         User $buyer, Product $product, string $quantity, int $quotedPrice, string $token, ?string $notes,
+        string $fulfillmentMethod = Order::FULFILLMENT_PICKUP,
+        ?string $deliveryDistrict = null,
+        ?string $deliveryAddress = null,
+        ?string $buyerContact = null,
     ): Order {
-        return DB::transaction(function () use ($buyer, $product, $quantity, $quotedPrice, $token, $notes): Order {
+        return DB::transaction(function () use ($buyer, $product, $quantity, $quotedPrice, $token, $notes, $fulfillmentMethod, $deliveryDistrict, $deliveryAddress, $buyerContact): Order {
             // Share the account lock with self-deletion and serialize submissions from the same buyer.
             $accounts = User::query()->whereKey(array_filter([$buyer->id, $product->farmer_id]))
                 ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
@@ -47,6 +51,28 @@ final class MarketplaceOrders
             $weight = BigDecimal::of($quantity);
             $this->ensureAvailable($weight, $listing);
 
+            $contact = filled($buyerContact) ? trim($buyerContact) : null;
+            $isDelivery = $fulfillmentMethod === Order::FULFILLMENT_DELIVERY;
+            $district = $isDelivery && filled($deliveryDistrict) ? $deliveryDistrict : null;
+            $address = $isDelivery && filled($deliveryAddress) ? trim($deliveryAddress) : null;
+
+            $profileUpdated = false;
+            if ($contact !== null && blank($currentBuyer->transaction_contact)) {
+                $currentBuyer->transaction_contact = $contact;
+                $profileUpdated = true;
+            }
+            if ($district !== null && blank($currentBuyer->district)) {
+                $currentBuyer->district = $district;
+                $profileUpdated = true;
+            }
+            if ($address !== null && blank($currentBuyer->address)) {
+                $currentBuyer->address = $address;
+                $profileUpdated = true;
+            }
+            if ($profileUpdated) {
+                $currentBuyer->save();
+            }
+
             $order = new Order;
             $order->product_id = $listing->id;
             $order->buyer_id = $buyer->id;
@@ -56,6 +82,10 @@ final class MarketplaceOrders
             $order->price_per_kg = $listing->price_per_kg;
             $order->total_price = $weight->multipliedBy($listing->price_per_kg)->toScale(0, RoundingMode::HalfUp)->toInt();
             $order->notes = $notes;
+            $order->fulfillment_method = $fulfillmentMethod;
+            $order->delivery_district = $district;
+            $order->delivery_address = $address;
+            $order->buyer_contact = $contact ?? $currentBuyer->transaction_contact;
             $order->save();
             $this->recordStatus($order, $buyer);
 
@@ -108,7 +138,8 @@ final class MarketplaceOrders
 
             $current->status = $target;
             $current->save();
-            $this->recordStatus($current, $actor, $restoreStock ? $reason : null);
+            $recordedReason = ($restoreStock || $target === OrderStatus::Rejected) && filled($reason) ? trim($reason) : null;
+            $this->recordStatus($current, $actor, $recordedReason);
         }, 3);
     }
 

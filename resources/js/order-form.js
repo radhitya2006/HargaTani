@@ -31,8 +31,32 @@ function initializeOrderForm() {
     const submit = form.querySelector('button[type="submit"]');
     const decrease = form.querySelector('[data-order-decrease]');
     const increase = form.querySelector('[data-order-increase]');
+    const deliveryBox = form.querySelector('[data-delivery-fields]');
+    const fulfillmentRadios = form.querySelectorAll('input[name="fulfillment_method"]');
+    const deliveryDistrict = form.elements.namedItem('delivery_district');
+    const deliveryAddress = form.elements.namedItem('delivery_address');
     const rupiah = new Intl.NumberFormat('id-ID');
     const connectionError = 'Koneksi terputus. Periksa koneksi Anda, lalu kirim ulang pesanan.';
+
+    function syncDeliveryFields() {
+        if (!deliveryBox || !fulfillmentRadios.length) return;
+        const selected = form.querySelector('input[name="fulfillment_method"]:checked')?.value;
+        const isDelivery = selected === 'antar';
+        deliveryBox.hidden = !isDelivery;
+        if (deliveryDistrict) {
+            deliveryDistrict.disabled = !isDelivery;
+            deliveryDistrict.required = isDelivery;
+        }
+        if (deliveryAddress) {
+            deliveryAddress.disabled = !isDelivery;
+            deliveryAddress.required = isDelivery;
+        }
+    }
+
+    for (const radio of fulfillmentRadios) {
+        radio.addEventListener('change', syncDeliveryFields);
+    }
+    syncDeliveryFields();
 
     function showError(message) {
         error.textContent = message;

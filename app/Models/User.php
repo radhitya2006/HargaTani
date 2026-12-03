@@ -23,6 +23,7 @@ use Illuminate\Support\Str;
  * @property bool $is_active
  * @property string|null $google_id
  * @property string|null $district
+ * @property string|null $address
  * @property string|null $transaction_contact
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -32,7 +33,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'transaction_contact'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'transaction_contact', 'address'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */

@@ -16,11 +16,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $price_per_kg
  * @property int $total_price
  * @property string|null $notes
+ * @property string $fulfillment_method
+ * @property string|null $delivery_district
+ * @property string|null $delivery_address
+ * @property string|null $buyer_contact
  * @property OrderStatus $status
  */
 final class Order extends Model
 {
-    protected $attributes = ['status' => 'menunggu'];
+    public const FULFILLMENT_PICKUP = 'ambil';
+
+    public const FULFILLMENT_DELIVERY = 'antar';
+
+    protected $attributes = [
+        'status' => 'menunggu',
+        'fulfillment_method' => self::FULFILLMENT_PICKUP,
+    ];
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -60,5 +71,15 @@ final class Order extends Model
     public function formattedTotal(): string
     {
         return 'Rp'.preg_replace('/\B(?=(?:[0-9]{3})+\z)/', '.', (string) $this->total_price);
+    }
+
+    public function isDelivery(): bool
+    {
+        return $this->fulfillment_method === self::FULFILLMENT_DELIVERY;
+    }
+
+    public function fulfillmentLabel(): string
+    {
+        return $this->isDelivery() ? 'Antar ke alamat pembeli' : 'Ambil di lokasi petani';
     }
 }

@@ -25,6 +25,9 @@
                 {{ str_replace('.', ',', $order->quantity_kg) }} kg &times; Rp{{ number_format($order->price_per_kg, 0, ',', '.') }}
                 &middot; {{ $order->farmer?->name ?? 'Akun dihapus' }}
             </p>
+            <p class="mt-0.5 text-xs text-ink-muted">
+                {{ $order->fulfillmentLabel() }}@if ($order->isDelivery() && $order->delivery_district) &middot; {{ $order->delivery_district }}@endif
+            </p>
         </div>
         <div class="col-span-2 flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line pt-3 sm:col-span-1 sm:block sm:border-0 sm:pt-0 sm:text-end">
             <p class="font-bold text-primary tabular-nums">{{ $order->formattedTotal() }}</p>

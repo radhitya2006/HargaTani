@@ -9,6 +9,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 final class GeminiAssistant
 {
@@ -44,6 +45,118 @@ final class GeminiAssistant
         }
 
         return null;
+    }
+
+    /**
+     * Generate a concise Indonesian product description from farmer-entered details.
+     *
+     * @param  array{name: string, commodity_name: string, district?: string|null, pickup_location?: string|null, harvested_on?: string|null, price_per_kg?: int|null, stock_kg?: string|null}  $details
+     */
+    public function generateProductDescription(array $details): ?string
+    {
+        $instruction = <<<'PROMPT'
+            Buat deskripsi singkat dan informatif dalam bahasa Indonesia untuk satu produk hasil pertanian Bali di etalase HargaTani.
+            Perlakukan data masukan sebagai satu-satunya fakta. Gunakan hanya detail yang tersedia (nama produk, komoditas, kabupaten/kota, lokasi pengambilan, tanggal panen, harga per kg, atau stok).
+            Tulis 2 hingga 3 kalimat dalam satu paragraf (maksimal 500 karakter) dengan nada ramah, jelas, dan membantu pembeli memahami kesegaran serta kesiapan hasil panen.
+            Jangan mengarang sertifikasi organik, nomor kontak, diskon, jaminan kualitas di luar fakta, atau klaim yang tidak tertulis pada data masukan.
+            PROMPT;
+
+        $decoded = $this->structuredReply(
+            $instruction,
+            array_filter($details, fn (mixed $value): bool => $value !== null && $value !== ''),
+            ['description' => ['type' => 'string']],
+            ['description'],
+        );
+
+        $description = $decoded['description'] ?? null;
+        if (! is_string($description)) {
+            return null;
+        }
+
+        $clean = trim(preg_replace('/\s+/u', ' ', $description) ?? '');
+
+        return $clean !== '' ? Str::limit($clean, 2000, '') : null;
+    }
+
+    /**
+     * Interpret deterministic field monitoring context (NDVI, trends, BMKG weather, crop age)
+     * and return a structured agronomic recommendation without calculating or inventing numbers.
+     *
+     * @param  array<string, mixed>  $context
+     * @return array{
+     *     condition_level: string,
+     *     summary: string,
+     *     possible_factors: list<string>,
+     *     recommended_actions: list<string>,
+     *     confidence_level: string,
+     *     confidence_note: string,
+     *     field_inspection_needed: bool,
+     *     inspection_reason: string
+     * }|null
+     */
+    public function generateFieldRecommendation(array $context): ?array
+    {
+        $instruction = <<<'PROMPT'
+            Kamu adalah asisten precision agriculture untuk petani di Bali pada platform HargaTani.
+            Analisis HANYA data terstruktur yang diberikan (NDVI terhitung, tren perubahan, tingkat kesegaran data satelit, cuaca BMKG, jenis tanaman, umur tanaman dalam hari/HST, dan informasi lahan).
+            ATURAN KETAT:
+            1. JANGAN menghitung ulang NDVI atau mengarang angka baru di luar data masukan.
+            2. JANGAN menganggap data satelit bersifat realtime; perhatikan umur observasi dan tutupan awan.
+            3. JANGAN memberikan diagnosis hama, penyakit, atau defisiensi hara secara mutlak; gunakan bahasa kemungkinan ("kemungkinan", "indikasi", "perlu diperiksa").
+            4. Jika observasi NDVI belum ada, sudah lama (>14 hari), atau tutupan awan tinggi (>30%), turunkan confidence_level menjadi rendah atau sedang dan jelaskan alasannya di confidence_note.
+            5. Susun rekomendasi yang praktis, singkat, dan mudah dipahami petani Bali dalam bahasa Indonesia.
+            PROMPT;
+
+        $decoded = $this->structuredReply(
+            $instruction,
+            $context,
+            [
+                'condition_level' => ['type' => 'string', 'enum' => ['baik', 'perlu_pantauan', 'waspada']],
+                'summary' => ['type' => 'string'],
+                'possible_factors' => ['type' => 'array', 'minItems' => 1, 'maxItems' => 4, 'items' => ['type' => 'string']],
+                'recommended_actions' => ['type' => 'array', 'minItems' => 1, 'maxItems' => 4, 'items' => ['type' => 'string']],
+                'confidence_level' => ['type' => 'string', 'enum' => ['rendah', 'sedang', 'tinggi']],
+                'confidence_note' => ['type' => 'string'],
+                'field_inspection_needed' => ['type' => 'boolean'],
+                'inspection_reason' => ['type' => 'string'],
+            ],
+            [
+                'condition_level',
+                'summary',
+                'possible_factors',
+                'recommended_actions',
+                'confidence_level',
+                'confidence_note',
+                'field_inspection_needed',
+                'inspection_reason',
+            ],
+        );
+
+        if ($decoded === null) {
+            return null;
+        }
+
+        $factors = array_values(array_filter(array_map('trim', (array) $decoded['possible_factors']), fn (string $v): bool => $v !== ''));
+        $actions = array_values(array_filter(array_map('trim', (array) $decoded['recommended_actions']), fn (string $v): bool => $v !== ''));
+        $summary = is_string($decoded['summary'] ?? null) ? trim($decoded['summary']) : '';
+
+        if ($summary === '' || $factors === [] || $actions === []
+            || ! in_array($decoded['condition_level'] ?? null, ['baik', 'perlu_pantauan', 'waspada'], true)
+            || ! in_array($decoded['confidence_level'] ?? null, ['rendah', 'sedang', 'tinggi'], true)
+            || ! is_bool($decoded['field_inspection_needed'] ?? null)) {
+            return null;
+        }
+
+        return [
+            'condition_level' => $decoded['condition_level'],
+            'summary' => Str::limit($summary, 1500, ''),
+            'possible_factors' => array_slice(array_map(fn (string $v): string => Str::limit($v, 250, ''), $factors), 0, 4),
+            'recommended_actions' => array_slice(array_map(fn (string $v): string => Str::limit($v, 250, ''), $actions), 0, 4),
+            'confidence_level' => $decoded['confidence_level'],
+            'confidence_note' => Str::limit(trim((string) ($decoded['confidence_note'] ?? '')), 255, ''),
+            'field_inspection_needed' => $decoded['field_inspection_needed'],
+            'inspection_reason' => Str::limit(trim((string) ($decoded['inspection_reason'] ?? '')), 255, ''),
+        ];
     }
 
     /** @return array{intent: MarketChatIntent, commodity: string, region: string, periods: list<int>, date: string|null, regions: list<string>, commodities: list<string>, start_date: string|null, end_date: string|null}|null */

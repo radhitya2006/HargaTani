@@ -17,6 +17,7 @@ new #[Title('Profile settings')] class extends Component {
     public string $name = '';
     public string $email = '';
     public ?string $district = null;
+    public ?string $address = null;
     public ?string $transaction_contact = null;
 
     /**
@@ -27,10 +28,9 @@ new #[Title('Profile settings')] class extends Component {
         $user = Auth::user();
         $this->name = $user->name;
         $this->email = $user->email;
-        if ($user->role === Role::Petani) {
-            $this->district = $user->district;
-        }
         if ($user->role !== Role::Admin) {
+            $this->district = $user->district;
+            $this->address = $user->address;
             $this->transaction_contact = $user->transaction_contact;
         }
     }
@@ -48,20 +48,18 @@ new #[Title('Profile settings')] class extends Component {
         }
 
         $rules = $this->profileRules($user->id);
-        if ($user->role === Role::Petani) {
-            $rules['district'] = ['nullable', Rule::in(BaliDistricts::ALL)];
-        }
         if ($user->role !== Role::Admin) {
+            $rules['district'] = ['nullable', Rule::in(BaliDistricts::ALL)];
+            $rules['address'] = ['nullable', 'string', 'max:250'];
             $rules['transaction_contact'] = ['nullable', 'string', 'max:120'];
         }
 
         $validated = $this->validate($rules);
 
         $user->fill($validated);
-        if ($user->role === Role::Petani) {
-            $user->district = filled($this->district) ? $this->district : null;
-        }
         if ($user->role !== Role::Admin) {
+            $user->district = filled($this->district) ? $this->district : null;
+            $user->address = filled($this->address) ? trim($this->address) : null;
             $user->transaction_contact = filled($this->transaction_contact) ? trim($this->transaction_contact) : null;
         }
 
@@ -90,17 +88,21 @@ new #[Title('Profile settings')] class extends Component {
 
             </div>
 
-            @if (auth()->user()->role === \App\Enums\Role::Petani)
+            @if (auth()->user()->role !== \App\Enums\Role::Admin)
                 <flux:select wire:model="district" label="Kabupaten/kota">
                     <option value="">Pilih kabupaten/kota</option>
                     @foreach (\App\Support\BaliDistricts::ALL as $districtOption)
                         <option value="{{ $districtOption }}">{{ $districtOption }}</option>
                     @endforeach
                 </flux:select>
-            @endif
-            @if (auth()->user()->role !== \App\Enums\Role::Admin)
+
+                <flux:textarea wire:model="address" label="Alamat lengkap" rows="2" maxlength="250"
+                    :description="auth()->user()->role === \App\Enums\Role::Petani
+                        ? 'Alamat default lokasi pengambilan hasil panen (desa/banjar, jalan, patokan).'
+                        : 'Alamat pengiriman default saat Anda memilih pengantaran pesanan.'" />
+
                 <flux:input wire:model="transaction_contact" label="Kontak transaksi" type="text" maxlength="120"
-                    description="Nomor telepon atau alamat email yang dibagikan kepada pihak terkait saat pesanan berstatus Diterima." />
+                    description="Nomor WhatsApp/telepon atau alamat email yang dibagikan kepada pihak terkait saat pesanan berstatus Diterima." />
             @endif
 
             <div class="flex items-center gap-4">

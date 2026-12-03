@@ -10,10 +10,20 @@
     description="Kelola hasil panen, stok, dan pesanan dari pembeli.">
     <x-slot:actions>
         <flux:button variant="primary" icon="plus" :href="route('petani.products.create')" wire:navigate>Tambah Produk</flux:button>
+        <flux:button icon="map" :href="route('petani.fields.index')">Pantau Lahan</flux:button>
         <flux:button :href="route('orders.index')" wire:navigate>Pesanan Masuk</flux:button>
     </x-slot:actions>
 
     <x-dashboard.metrics :metrics="$cards" aria-label="Jumlah produk saya" />
+
+    @if (blank(auth()->user()->transaction_contact) || blank(auth()->user()->district))
+        <aside class="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-line bg-surface p-4 text-sm sm:p-5" aria-label="Kelengkapan profil jual beli">
+            <p class="text-ink-muted">
+                Lengkapi kabupaten/kota, alamat pengambilan default, dan kontak transaksi agar pembeli dapat menghubungi Anda setelah pesanan diterima.
+            </p>
+            <flux:button size="sm" :href="route('profile.edit')" wire:navigate>Lengkapi profil</flux:button>
+        </aside>
+    @endif
 
     <x-dashboard.section id="produk-terbaru" heading-id="recent-products-heading" title="Produk terakhir diperbarui"
         :href="route('petani.products.index')" link-label="Kelola Produk" class="scroll-mt-24" tabindex="-1">

@@ -1,4 +1,5 @@
 @use('App\Enums\ProductStatus')
+@use('App\Services\GeminiAssistant')
 
 @php
     $title = $product ? 'Kelola Produk' : 'Tambah Produk';
@@ -9,8 +10,10 @@
     };
     $commodity = $fieldValue('commodity', $product?->commodity);
     $district = $fieldValue('district', $product?->district ?? $defaultDistrict);
+    $pickupLocation = $fieldValue('pickup_location', $product?->pickup_location ?? $defaultPickupLocation);
     $resetStock = $product && $fieldValue('stock_before', $product->stock_kg) !== $product->stock_kg;
     $currentStock = $product ? str_replace('.', ',', $product->stock_kg) : '';
+    $aiAvailable = GeminiAssistant::available();
 @endphp
 
 <x-layouts::app :title="$title">
@@ -28,7 +31,10 @@
         <div class="grid items-start gap-5 {{ $product ? 'lg:grid-cols-[minmax(0,2fr)_minmax(15rem,1fr)]' : 'max-w-form' }}">
             <x-ui.panel>
                 <form action="{{ $product ? route('petani.products.update', $product) : route('petani.products.store') }}"
-                    method="POST" enctype="multipart/form-data" class="space-y-5">
+                    method="POST" enctype="multipart/form-data" class="space-y-5" data-product-form
+                    data-ai-description-url="{{ route('petani.products.ai-description') }}"
+                    data-ai-description-csrf="{{ csrf_token() }}"
+                    data-ai-description-auto="{{ $product ? 'false' : 'true' }}">
                     @csrf
                     @if ($product)
                         @method('PATCH')
@@ -72,15 +78,34 @@
                         </flux:select>
 
                         <flux:input name="pickup_location" label="Lokasi pengambilan" required maxlength="250"
-                            :value="$fieldValue('pickup_location', $product?->pickup_location)"
+                            :value="$pickupLocation"
                             description:trailing="Lokasi pengambilan ditampilkan di etalase saat produk diterbitkan." />
                     </div>
 
                     <div class="grid gap-2">
-                        <label for="description" class="text-sm font-medium">Deskripsi produk</label>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label for="description" class="text-sm font-medium">Deskripsi produk</label>
+                            <flux:button type="button" size="sm" icon="sparkles" data-ai-description-trigger>
+                                {{ $aiAvailable ? 'Isi otomatis dengan AI' : 'Isi deskripsi otomatis' }}
+                            </flux:button>
+                        </div>
+                        <input type="hidden" name="description_ai_generated"
+                            value="{{ old('description_ai_generated', $product?->description_ai_generated ? '1' : '0') }}"
+                            data-ai-description-flag>
                         <textarea id="description" name="description" rows="4" maxlength="2000" required data-flux-control
                             @error('description') aria-invalid="true" aria-describedby="description-error" @enderror
                             class="w-full rounded-control border border-control-line px-3 py-2">{{ $fieldValue('description', $product?->description) }}</textarea>
+                        <p class="text-sm text-ink-muted" role="status" data-ai-description-status>
+                            @if ($aiAvailable)
+                                {{ ! $product
+                                    ? 'Isi nama produk dan komoditas agar deskripsi dibuat otomatis oleh Gemini AI, atau tulis manual.'
+                                    : 'Klik "Isi otomatis dengan AI" untuk memperbarui deskripsi berdasarkan detail produk.' }}
+                            @else
+                                {{ ! $product
+                                    ? 'Isi nama produk dan komoditas untuk mengisi deskripsi otomatis (tambahkan GEMINI_API_KEY di .env untuk generasi Gemini AI).'
+                                    : 'Klik "Isi deskripsi otomatis" untuk memperbarui deskripsi dari detail produk.' }}
+                            @endif
+                        </p>
                         @error('description')
                             <p id="description-error" class="text-sm text-danger" role="alert">{{ $message }}</p>
                         @enderror

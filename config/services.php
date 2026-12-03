@@ -22,7 +22,18 @@ return [
 
     'gemini' => [
         'key' => env('GEMINI_API_KEY'),
-        'model' => env('GEMINI_MODEL'),
+        'model' => env('GEMINI_MODEL') ?: 'gemini-3.5-flash-lite',
+    ],
+
+    'gee' => [
+        'project_id' => env('GEE_PROJECT_ID'),
+        'service_account_json' => env('GEE_SERVICE_ACCOUNT_JSON'),
+        'access_token' => env('GEE_ACCESS_TOKEN'),
+    ],
+
+    'copernicus' => [
+        'client_id' => env('COPERNICUS_CLIENT_ID'),
+        'client_secret' => env('COPERNICUS_CLIENT_SECRET'),
     ],
 
     'postmark' => [

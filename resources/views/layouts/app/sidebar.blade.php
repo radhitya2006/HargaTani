@@ -40,6 +40,9 @@
                             <flux:sidebar.item icon="cube" class="min-h-11" :href="route('petani.products.index')" :current="request()->routeIs('petani.products.*')" wire:navigate>
                                 Produk Saya
                             </flux:sidebar.item>
+                            <flux:sidebar.item icon="map" class="min-h-11" :href="route('petani.fields.index')" :current="request()->routeIs('petani.fields.*')">
+                                Pantau Lahan
+                            </flux:sidebar.item>
                         @endif
                         <flux:sidebar.item icon="shopping-bag" class="min-h-11" :href="route('catalog.index')" :current="request()->routeIs('catalog.*')">
                             Hasil Panen

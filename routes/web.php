@@ -3,6 +3,7 @@
 use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FieldController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MarketChatController;
@@ -54,11 +55,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('petani/produk')->name('petani.products.')->middleware('role:petani')->group(function () {
         Route::get('/', [ProductController::class, 'index'])->name('index');
         Route::get('tambah', [ProductController::class, 'create'])->name('create');
+        Route::post('deskripsi-ai', [ProductController::class, 'generateDescription'])
+            ->middleware('throttle:ai-assist')
+            ->name('ai-description');
         Route::post('/', [ProductController::class, 'store'])->name('store');
         Route::get('{product}/edit', [ProductController::class, 'edit'])->name('edit');
         Route::patch('{product}', [ProductController::class, 'update'])->name('update');
         Route::patch('{product}/status', [ProductController::class, 'updateStatus'])->name('status');
         Route::get('{product}/foto', [ProductController::class, 'photo'])->name('photo');
+    });
+
+    Route::prefix('petani/lahan')->name('petani.fields.')->middleware('role:petani')->group(function () {
+        Route::get('/', [FieldController::class, 'index'])->name('index');
+        Route::get('tambah', [FieldController::class, 'create'])->name('create');
+        Route::post('/', [FieldController::class, 'store'])->name('store');
+        Route::get('{field}', [FieldController::class, 'show'])->whereNumber('field')->name('show');
+        Route::get('{field}/edit', [FieldController::class, 'edit'])->whereNumber('field')->name('edit');
+        Route::patch('{field}', [FieldController::class, 'update'])->whereNumber('field')->name('update');
+        Route::delete('{field}', [FieldController::class, 'destroy'])->whereNumber('field')->name('destroy');
+        Route::post('{field}/cuaca', [FieldController::class, 'syncWeather'])->whereNumber('field')->name('weather.sync');
+        Route::post('{field}/observasi/sync', [FieldController::class, 'syncSatellite'])->whereNumber('field')->name('observations.sync');
+        Route::post('{field}/observasi', [FieldController::class, 'storeObservation'])->whereNumber('field')->name('observations.store');
+        Route::post('{field}/rekomendasi', [FieldController::class, 'generateRecommendation'])
+            ->whereNumber('field')->middleware('throttle:ai-assist')->name('recommendations.generate');
     });
 });
 

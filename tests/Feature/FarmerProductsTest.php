@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -116,13 +117,76 @@ class FarmerProductsTest extends TestCase
         $this->actingAs($farmer);
         Livewire::test('pages::settings.profile')
             ->set('district', 'Gianyar')
+            ->set('address', 'Banjar Ubud Kaja')
             ->set('transaction_contact', 'farmer@example.test')
             ->call('updateProfileInformation')
             ->assertHasNoErrors();
         $this->assertSame('Gianyar', $farmer->refresh()->district);
+        $this->assertSame('Banjar Ubud Kaja', $farmer->address);
         $this->assertSame('farmer@example.test', $farmer->transaction_contact);
         $this->assertArrayNotHasKey('transaction_contact', $farmer->toArray());
-        $this->get(route('petani.products.create'))->assertOk()->assertSee('value="Gianyar" selected', false);
+        $this->assertArrayNotHasKey('address', $farmer->toArray());
+        $this->get(route('petani.products.create'))->assertOk()
+            ->assertSee('value="Gianyar" selected', false)
+            ->assertSee('value="Banjar Ubud Kaja"', false);
+    }
+
+    public function test_farmer_can_generate_product_description_with_gemini_and_save_ai_flag(): void
+    {
+        Storage::fake('local');
+        config(['services.gemini.key' => 'test-key', 'services.gemini.model' => 'gemini-test']);
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [[
+                    'finishReason' => 'STOP',
+                    'content' => ['parts' => [['text' => json_encode([
+                        'description' => 'Bawang merah pilihan panen pagi dari Tabanan, siap diambil di Pasar Tabanan.',
+                    ], JSON_THROW_ON_ERROR)]]],
+                ]],
+            ]),
+        ]);
+
+        $farmer = User::factory()->create(['role' => Role::Petani, 'district' => 'Tabanan']);
+        $buyer = User::factory()->create(['role' => Role::Pembeli]);
+
+        $this->actingAs($buyer)->postJson(route('petani.products.ai-description'), [
+            'name' => 'Bawang Merah Tabanan',
+            'commodity' => 'bawang-merah',
+        ])->assertForbidden();
+
+        $this->actingAs($farmer)->get(route('petani.products.create'))
+            ->assertOk()
+            ->assertSee('Isi otomatis dengan AI')
+            ->assertSee('data-ai-description-auto="true"', false);
+
+        $this->postJson(route('petani.products.ai-description'), [
+            'name' => 'Bawang Merah Panen Tabanan',
+            'commodity' => 'bawang-merah',
+            'district' => 'Tabanan',
+            'pickup_location' => 'Pasar Tabanan',
+            'harvested_on' => today()->toDateString(),
+        ])->assertOk()->assertJsonPath('ai_generated', true)
+            ->assertJsonPath('description', 'Bawang merah pilihan panen pagi dari Tabanan, siap diambil di Pasar Tabanan.');
+
+        $this->post(route('petani.products.store'), $this->details() + [
+            'description' => 'Bawang merah pilihan panen pagi dari Tabanan, siap diambil di Pasar Tabanan.',
+            'description_ai_generated' => '1',
+            'photo' => UploadedFile::fake()->image('panen.jpg'),
+        ])->assertRedirect();
+
+        $product = Product::sole();
+        $this->assertTrue($product->description_ai_generated);
+        $this->patch(route('petani.products.status', $product), ['action' => 'publish'])->assertSessionHasNoErrors();
+        $this->get(route('catalog.show', $product))->assertOk()->assertSee('Dibuat oleh AI');
+
+        config(['services.gemini.key' => null]);
+        $this->postJson(route('petani.products.ai-description'), [
+            'name' => 'Bawang Merah Tabanan',
+            'commodity' => 'bawang-merah',
+            'district' => 'Tabanan',
+        ])->assertOk()
+            ->assertJsonPath('ai_generated', false)
+            ->assertJsonPath('source', 'template');
     }
 
     /** @return array<string, string> */
