@@ -10,16 +10,29 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-svh">
+    <body class="ht-app min-h-svh" x-data="{ menuOpen: false, wide: window.innerWidth >= 1024 }"
+        x-on:resize.window="wide = window.innerWidth >= 1024; if (wide) menuOpen = false"
+        x-on:keydown.escape.window="if (menuOpen) { menuOpen = false; $refs.navTrigger.focus() }">
         <x-skip-link />
-        <flux:header class="ht-site-header">
-            <x-sidebar-menu>
-                <x-slot:brand>
-                    <x-landing-brand :href="route($dashboardRoute)" aria-label="HargaTani, dashboard" wire:navigate />
-                </x-slot:brand>
+        <button type="button" class="workspace-backdrop" x-cloak x-show="menuOpen && !wide"
+            x-on:click="menuOpen = false; $refs.navTrigger.focus()" aria-label="Tutup menu navigasi"></button>
+        <aside class="workspace-sidebar" aria-label="Navigasi ruang {{ $role->label() }}" id="ht-sidebar"
+            x-ref="workspaceNav"
+            x-bind:data-open="menuOpen ? 'true' : null" x-bind:inert="!wide && !menuOpen"
+            x-on:keydown.tab="if (!wide && menuOpen) { const nodes = [...$el.querySelectorAll('a[href],button:not([disabled])')].filter(el => el.getClientRects().length); const first = nodes[0]; const last = nodes[nodes.length - 1]; if ($event.shiftKey && document.activeElement === first) { $event.preventDefault(); last.focus() } else if (!$event.shiftKey && document.activeElement === last) { $event.preventDefault(); first.focus() } }"
+            x-on:click="if ($event.target.closest('a[href]')) menuOpen = false">
+            <div class="workspace-brand-row">
+                <a class="workspace-brand" href="{{ route($dashboardRoute) }}" aria-label="HargaTani, dashboard" wire:navigate>
+                    <img src="{{ asset('brand/remake-logo.png') }}" alt="HargaTani" width="2172" height="724">
+                </a>
+                <button type="button" class="ht-button workspace-close" x-on:click="menuOpen = false; $refs.navTrigger.focus()" aria-label="Tutup menu">
+                    <flux:icon.x-mark class="size-5" />
+                </button>
+            </div>
+            <p class="workspace-role">Ruang {{ $role->label() }}</p>
 
                 <flux:sidebar.nav aria-label="Navigasi utama">
-                    <flux:sidebar.group :heading="__('Platform')" class="grid">
+                    <flux:sidebar.group class="grid">
                         @if ($isAdmin)
                             <flux:sidebar.item icon="home" class="min-h-11" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                                 Ringkasan
@@ -48,15 +61,19 @@
                     </flux:sidebar.group>
                 </flux:sidebar.nav>
 
-                @unless ($isAdmin)
-                    <div class="ht-sidebar-account">
-                        <a class="ht-button ht-primary" href="{{ route('home') }}">
-                            Kembali ke Beranda <flux:icon.arrow-up-right class="size-4" />
-                        </a>
-                    </div>
-                @endunless
-            </x-sidebar-menu>
-
+            <nav class="workspace-public-links" aria-label="Jelajahi HargaTani">
+                <a href="{{ route('prices.index') }}"><flux:icon.chart-bar class="size-4" /> Harga pasar</a>
+                <a href="{{ route('home') }}"><flux:icon.arrow-up-right class="size-4" /> Kembali ke Beranda</a>
+            </nav>
+        </aside>
+        <flux:header class="ht-site-header workspace-header" x-bind:inert="menuOpen && !wide">
+            <button type="button" class="ht-button workspace-menu-trigger" aria-label="Buka menu navigasi"
+                aria-controls="ht-sidebar" x-bind:aria-expanded="menuOpen.toString()" x-ref="navTrigger"
+                x-on:click="menuOpen = !menuOpen; if (menuOpen) $nextTick(() => $refs.workspaceNav.querySelector('a').focus())">
+                <flux:icon.bars-3 class="size-5" />
+            </button>
+            <a class="workspace-home" href="{{ route('home') }}">HargaTani</a>
+            <span class="workspace-header-context">Ruang {{ $role->label() }}</span>
             <flux:spacer />
 
             <x-theme-toggle compact />

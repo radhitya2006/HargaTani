@@ -92,7 +92,7 @@ final class DashboardController extends Controller
     private function marketCards(): array
     {
         $cards = [];
-        foreach (PriceCommodities::ALL as $slug => $commodity) {
+        foreach (PriceCommodities::featured() as $slug => $commodity) {
             $cards[$slug] = $commodity + MarketPriceSeries::forCommodity($slug);
         }
 

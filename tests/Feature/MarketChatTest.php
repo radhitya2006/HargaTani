@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\PihpsBaliPrices;
+use App\Support\PriceCommodities;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
@@ -109,7 +110,7 @@ final class MarketChatTest extends TestCase
 
         $response->assertJsonPath('results.0.period', 14)->assertJsonPath('results.0.items.0.commodity', 'bawang-merah')
             ->assertJsonPath('results.0.items.0.text', 'Harga tertinggi Rp40.000 per kg.')
-            ->assertJsonPath('results.0.missing', ['Cabai Merah Besar', 'Cabai Rawit Merah'])
+            ->assertJsonPath('results.0.missing', $this->missingCommodityNames(['bawang-merah']))
             ->assertJsonPath('results.1.period', 30)->assertJsonPath('results.1.items.0.commodity', 'cabai-merah-besar')
             ->assertJsonPath('results.1.items.0.text', 'Harga tertinggi Rp50.000 per kg.')
             ->assertJsonPath('results.2.period', 90)->assertJsonPath('results.2.start', '2026-08-27')
@@ -124,12 +125,12 @@ final class MarketChatTest extends TestCase
         Http::fake();
         $this->actingAs(User::factory()->create());
         $this->postJson(route('ai.market-chat'), $this->payload('Komoditas termahal'))->assertOk()
-            ->assertJsonCount(3, 'results.0.missing')->assertJsonCount(0, 'results.0.items');
+            ->assertJsonCount(count(PriceCommodities::ALL), 'results.0.missing')->assertJsonCount(0, 'results.0.items');
         $this->addPrice('2026-11-24', 30000);
         $this->addPrice('2026-11-24', 30000, 'cabai-merah-besar');
         $this->addPrice('2026-11-24', 70000, 'cabai-rawit-merah');
         $this->postJson(route('ai.market-chat'), $this->payload('Komoditas termurah'))->assertOk()
-            ->assertJsonCount(2, 'results.0.items')->assertJsonCount(0, 'results.0.missing')
+            ->assertJsonCount(2, 'results.0.items')->assertJsonPath('results.0.missing', $this->missingCommodityNames(PriceCommodities::FEATURED))
             ->assertJsonPath('results.0.items.0.commodity', 'bawang-merah')
             ->assertJsonPath('results.0.items.1.commodity', 'cabai-merah-besar');
         Http::assertNothingSent();
@@ -205,12 +206,12 @@ final class MarketChatTest extends TestCase
         $this->postJson(route('ai.market-chat'), $question)->assertOk()
             ->assertJsonPath('reference.start', '2026-11-24')->assertJsonPath('reference.end', '2026-11-24')
             ->assertJsonPath('reference.count', 0)
-            ->assertJsonPath('text', 'Belum ada pengamatan PIHPS pada 24 November 2026 untuk Bawang Merah Ukuran Sedang, Cabai Merah Besar, Cabai Rawit Merah.');
+            ->assertJsonPath('text', 'Belum ada pengamatan PIHPS pada 24 November 2026 untuk '.implode(', ', $this->missingCommodityNames()).'.');
 
         $this->addPrice('2026-11-24', 48000, 'cabai-merah-besar');
         $this->addPrice('2026-11-24', 43000, 'cabai-rawit-merah');
         $this->postJson(route('ai.market-chat'), $question)->assertOk()
-            ->assertJsonPath('text', 'Harga tertinggi PIHPS pada 24 November 2026 adalah Cabai Merah Besar Rp48.000 per kg. Belum ada pengamatan untuk Bawang Merah Ukuran Sedang.')
+            ->assertJsonPath('text', 'Harga tertinggi PIHPS pada 24 November 2026 adalah Cabai Merah Besar Rp48.000 per kg. Belum ada pengamatan untuk '.implode(', ', $this->missingCommodityNames(['cabai-merah-besar', 'cabai-rawit-merah'])).'.')
             ->assertJsonPath('reference.count', 2)->assertJsonMissingPath('results');
     }
 
@@ -225,7 +226,7 @@ final class MarketChatTest extends TestCase
             ->push($this->candidate(['intent' => 'maximum', 'commodity' => 'all', 'periods' => [14]]))]);
         $this->actingAs(User::factory()->create());
         $this->postJson(route('ai.market-chat'), $this->payload('Komoditas termurah kemarin?'))->assertOk()
-            ->assertJsonPath('text', 'Harga terendah PIHPS pada 23 November 2026 adalah Bawang Merah Ukuran Sedang Rp28.000 per kg, Cabai Merah Besar Rp28.000 per kg.')
+            ->assertJsonPath('text', 'Harga terendah PIHPS pada 23 November 2026 adalah Bawang Merah Ukuran Sedang Rp28.000 per kg, Cabai Merah Besar Rp28.000 per kg. Belum ada pengamatan untuk '.implode(', ', $this->missingCommodityNames(PriceCommodities::FEATURED)).'.')
             ->assertJsonPath('reference.start', '2026-11-23');
         $this->postJson(route('ai.market-chat'), $this->payload('Komoditas termahal dalam 14 hari sampai hari ini?'))->assertOk()
             ->assertJsonPath('results.0.start', '2026-11-11')->assertJsonPath('results.0.end', '2026-11-24')
@@ -332,6 +333,14 @@ final class MarketChatTest extends TestCase
         $this->actingAs(User::factory()->create());
         $this->postJson(route('ai.market-chat'), $this->payload('Harga terakhir'))->assertOk();
         Http::assertNothingSent();
+    }
+
+    /** @param list<string> $present
+     * @return list<string>
+     */
+    private function missingCommodityNames(array $present = []): array
+    {
+        return array_column(array_diff_key(PriceCommodities::ALL, array_flip($present)), 'name');
     }
 
     /** @return array{question: string, commodity: string, period: int} */

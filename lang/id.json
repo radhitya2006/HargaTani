@@ -25,5 +25,16 @@
     "Save": "Simpan",
     "Profile updated.": "Profil diperbarui.",
     "Appearance": "Tampilan",
-    "Security": "Keamanan"
+    "Security": "Keamanan",
+    "Forgot password": "Lupa kata sandi?",
+    "Enter your email to receive a password reset link": "Masukkan alamat email untuk menerima tautan pengaturan ulang kata sandi.",
+    "Email password reset link": "Kirim tautan pemulihan",
+    "Or, return to": "Atau kembali ke halaman",
+    "log in": "masuk",
+    "Reset password": "Atur ulang kata sandi",
+    "Please enter your new password below": "Buat kata sandi baru untuk akun Anda.",
+    "Email": "Alamat email",
+    "This is a secure area of the application. Please confirm your password before continuing.": "Masukkan kata sandi Anda sebelum melanjutkan.",
+    "Confirm": "Konfirmasi",
+    "Toggle password visibility": "Tampilkan atau sembunyikan kata sandi"
 }

@@ -3,141 +3,154 @@
 @php
     $accountUrl = auth()->check() ? route('dashboard') : route('register');
     $canCalculatePrice = Gate::allows('use-selling-price-calculator');
-    $marketStep = ['chart-bar', 'Kenali harga pasar', 'Lihat referensi harga dan pergerakan komoditas sebelum mengambil keputusan.'];
-    $catalogStep = ['shopping-bag', 'Temukan peluang panen', 'Kenali hasil panen dan petani lokal di sekitar Anda.'];
+    $marketStep = ['Kenali harga pasar', 'Lihat referensi harga dan pergerakan komoditas sebelum mengambil keputusan.', route('prices.index')];
+    $catalogStep = ['Temukan peluang panen', 'Kenali hasil panen dan petani lokal di sekitar Anda.', route('catalog.index')];
     $steps = $canCalculatePrice
-        ? [$marketStep, ['calculator', 'Hitung harga yang sesuai', 'Pahami biaya dan tentukan tambahan keuntungan untuk hasil kerja Anda.'], $catalogStep]
-        : [$marketStep, $catalogStep, ['magnifying-glass', 'Periksa detail produk', 'Lihat harga per kg, stok, dan lokasi pengambilan.']];
+        ? [$marketStep, ['Hitung harga yang sesuai', 'Pahami biaya dan tentukan tambahan keuntungan untuk hasil kerja Anda.', route('calculator.show')], $catalogStep]
+        : [$marketStep, $catalogStep, ['Periksa detail produk', 'Lihat harga per kg, stok, dan lokasi pengambilan.', route('catalog.index')]];
+    $commodityPhotos = [
+        'bawang-merah' => ['shallot.webp', 2170, 725],
+        'cabai-merah-besar' => ['garden.webp', 1651, 953],
+        'cabai-rawit-merah' => ['cabai-rawit-merah.png', 1254, 1254],
+    ];
 @endphp
 
 <x-layouts::public title="Beranda">
-    <section class="ht-wrap ht-hero" aria-labelledby="hero-title">
-        <div>
-            <p class="ht-tag"><span class="ht-dot"></span> Dari tanah Bali, untuk kita semua</p>
-            <h1 id="hero-title">Kenali harganya.<br>Hargai <em>hasil panennya.</em></h1>
-            <p class="ht-lead">{{ $canCalculatePrice
-                ? 'Pantau harga pasar, tentukan harga jual yang lebih terukur, dan temukan hasil panen langsung dari petani lokal.'
-                : 'Bandingkan harga pasar dan temukan hasil panen langsung dari petani lokal.' }}</p>
-            <div class="ht-actions">
-                <a class="ht-button ht-primary" href="{{ route('prices.index') }}">Lihat harga pasar</a>
-                <a class="ht-button" href="{{ route('catalog.index') }}"><flux:icon.shopping-bag class="size-4" /> Jelajahi hasil panen</a>
+    <section class="home-opening" aria-labelledby="hero-title">
+        <img class="home-backdrop" src="{{ asset('images/remake/hero.webp') }}" width="2400" height="800"
+            alt="Ilustrasi petani memanen cabai di kebun Bali" fetchpriority="high">
+        <div class="ht-wrap home-hero-content">
+            <div class="home-hero-copy">
+                <h1 id="hero-title">Yang ditanam baik,<br><em>layak dihargai.</em></h1>
+                <p>Kenali harga pasar. Temukan hasil panen<br class="home-desktop-break"> langsung dari petani Bali.</p>
+                <div class="home-hero-actions">
+                    <a class="ht-button home-button-citron" href="{{ route('catalog.index') }}">Jelajahi hasil panen <flux:icon.arrow-up-right class="size-5" /></a>
+                    <a class="home-text-action" href="{{ route('prices.index') }}">Lihat harga pasar <flux:icon.arrow-right class="size-4" /></a>
+                </div>
             </div>
+            <p class="home-image-credit">Ilustrasi visual dibuat dengan AI.</p>
         </div>
-        <div class="ht-hero-art">
-            <div class="ht-hero-photo">
-                <img src="{{ asset('images/beranda-petani.webp') }}" alt="Petani tersenyum sambil memegang bulir padi di sawah" width="1448" height="1086" fetchpriority="high">
-            </div>
-            <a class="ht-hero-card ht-hero-card--farmer" href="{{ route('catalog.index') }}">
-                <span class="ht-icon" aria-hidden="true"><flux:icon.user-circle /></span>
-                <span class="ht-hero-card-copy">
-                    <strong>Dari petani, langsung.</strong>
-                    <small>Jelajahi hasil panen petani</small>
-                </span>
-                <span class="ht-hero-card-arrow" aria-hidden="true"><flux:icon.arrow-up-right /></span>
-            </a>
-            <a class="ht-hero-card ht-hero-card--location" href="{{ route('catalog.index', ['lokasi' => 'Tabanan']) }}">
-                <span class="ht-hero-card-copy">
-                    <small>Lihat panen di Tabanan, Bali</small>
-                    <strong>Tumbuh dari tanah yang baik.</strong>
-                </span>
-                <span class="ht-hero-card-arrow" aria-hidden="true"><flux:icon.arrow-up-right /></span>
-            </a>
-            <a class="ht-hero-card ht-hero-card--market" href="{{ route('prices.index') }}">
-                <span class="ht-icon" aria-hidden="true"><flux:icon.sun /></span>
-                <span class="ht-hero-card-copy">
-                    <strong>Panen hari ini, peluang esok.</strong>
-                    <small>Bandingkan harga pasar</small>
-                </span>
-                <span class="ht-hero-card-arrow" aria-hidden="true"><flux:icon.arrow-up-right /></span>
-            </a>
-        </div>
-    </section>
-    <div class="ht-demo-bar"><div class="ht-wrap ht-between">
-        <p><b>Sumber</b> Harga pasar dari PIHPS. Harga jual dan stok diisi oleh petani.</p>
-        <a class="ht-link" href="{{ $accountUrl }}">Jelajahi HargaTani →</a>
-    </div></div>
 
-    <section class="ht-wrap ht-section" id="harga-pasar" tabindex="-1" aria-labelledby="market-title">
-        <header data-scroll-reveal>
-            <p class="ht-eyebrow">Informasi untuk langkah lebih pasti</p>
-            <h2 id="market-title">Harga pasar, sekilas.</h2>
-            <p class="ht-intro">Referensi harga komoditas untuk keputusan yang lebih terukur.</p>
-        </header>
-        <div class="ht-grid ht-market-grid ht-home-cards">
-            @foreach ($marketCards as $slug => $item)
-                @php
-                    $change = $item['change'];
-                @endphp
-                <article class="ht-card ht-price ht-{{ $item['tone'] }}" data-scroll-reveal>
-                    <h3>
-                        <a class="ht-link ht-price-link" href="{{ route('prices.index', ['komoditas' => $slug]) }}">
-                            <img class="ht-price-photo" src="{{ asset('images/komoditas/'.$slug.'.webp') }}"
-                                width="44" height="44" loading="lazy" decoding="async" alt="">
-                            <span>{{ $item['name'] }}</span>
-                        </a>
-                    </h3>
-                    @if ($item['latest'])
-                    <p class="ht-amount">Rp{{ number_format($item['latest']['price'], 0, ',', '.') }}<small>/kg</small></p>
-                    <div class="ht-price-foot">
-                        @if ($change === null)
-                            <span>Belum ada pembanding</span>
+        <section class="ht-wrap home-market-board ht-glass" id="harga-pasar" tabindex="-1" aria-labelledby="market-title">
+            <div class="home-board-heading">
+                <h2 id="market-title">Harga pasar Bali</h2>
+                <a href="{{ route('prices.index') }}">Lihat pergerakan harga <flux:icon.arrow-up-right class="size-4" /></a>
+            </div>
+            <div class="home-price-columns">
+                @foreach ($marketCards as $slug => $item)
+                    <article>
+                        <h3><a href="{{ route('prices.index', ['komoditas' => $slug]) }}">{{ $item['name'] }}</a></h3>
+                        @if ($item['latest'])
+                            <p class="home-price-value">Rp{{ number_format($item['latest']['price'], 0, ',', '.') }}<span>/kg</span></p>
+                            <p class="home-price-date"><time datetime="{{ $item['latest']['date']->toDateString() }}">{{ $item['latest']['date']->translatedFormat('j F Y') }}</time></p>
+                            @if ($item['isStale'])
+                                <p class="home-price-warning">Data lebih dari tujuh hari; cek tanggal acuan.</p>
+                            @endif
                         @else
-                            <span><strong>{{ $change === 0 ? 'Stabil' : ($change > 0 ? '+' : '−').'Rp'.number_format(abs($change), 0, ',', '.') }}</strong> dari pengamatan sebelumnya</span>
+                            <p class="home-price-unavailable">Belum ada harga dari PIHPS Bank Indonesia.</p>
                         @endif
-                    </div>
-                    <p class="ht-meta">PIHPS Bank Indonesia · <time datetime="{{ $item['latest']['date']->toDateString() }}">{{ $item['latest']['date']->translatedFormat('j F Y') }}</time></p>
-                    @if ($item['isStale'])
-                        <p class="market-note">Data terakhir berusia lebih dari tujuh hari.</p>
-                    @endif
-                    @else
-                        <p>Belum ada harga dari PIHPS Bank Indonesia.</p>
-                    @endif
-                </article>
-            @endforeach
-        </div>
-        <div class="ht-meta" data-scroll-reveal><small>Referensi harga eceran per kilogram</small></div>
-        @include('home.market-chat')
+                    </article>
+                @endforeach
+            </div>
+            <p class="home-board-source">Referensi harga eceran per kilogram · Sumber: PIHPS Bank Indonesia. Harga jual dan stok diisi oleh petani.</p>
+        </section>
     </section>
 
-    @if ($canCalculatePrice)
-        <section class="ht-calc" id="kalkulator" aria-label="Kalkulator harga">
-            <div class="ht-wrap ht-between" data-scroll-reveal>
-                <div class="ht-calc-copy"><span class="ht-icon"><flux:icon.calculator /></span><div><h3>Panen sudah siap. Harga jualnya sudah tepat?</h3><p>Hitung biaya dan tentukan tambahan keuntungan per kilogram.</p></div></div>
-                <a class="ht-button ht-primary" href="{{ route('calculator.show') }}">Buka kalkulator <span aria-hidden="true">→</span></a>
+    <section class="ht-wrap home-section home-commodity-section" aria-labelledby="commodity-title">
+        <header class="home-section-heading">
+            <h2 id="commodity-title">Kenali panen.<br>Pahami harganya.</h2>
+            <p>Dari kebun hingga pasar, setiap komoditas punya cerita harga. Pilih panennya untuk melihat acuan terakhir.</p>
+        </header>
+        <fieldset class="home-commodity">
+            <legend class="sr-only">Pilih komoditas untuk melihat referensi harga</legend>
+            <div class="home-commodity-choices">
+                @foreach ($marketCards as $slug => $item)
+                    <label id="choice-{{ $slug }}" class="home-commodity-choice">
+                        <input type="radio" name="panen-preview" id="commodity-{{ $slug }}" value="{{ $slug }}" @checked($loop->first) aria-controls="panel-{{ $slug }}">
+                        <span>{{ $item['name'] }}</span>
+                        <flux:icon.arrow-up-right class="size-5" aria-hidden="true" />
+                    </label>
+                @endforeach
+                <p class="home-photo-note">Gambar komoditas adalah ilustrasi AI, bukan foto produk yang dijual.</p>
             </div>
-        </section>
-    @endif
+            <div class="home-commodity-panels">
+                @foreach ($marketCards as $slug => $item)
+                    @php([$photo, $photoWidth, $photoHeight] = $commodityPhotos[$slug])
+                    <article id="panel-{{ $slug }}" class="home-commodity-panel" aria-labelledby="choice-{{ $slug }}" tabindex="0">
+                        <div class="home-commodity-photo {{ str_ends_with($photo, '.png') ? 'home-commodity-cutout' : '' }}">
+                            <img src="{{ asset('images/remake/'.$photo) }}" width="{{ $photoWidth }}" height="{{ $photoHeight }}" loading="lazy" alt="Ilustrasi {{ strtolower($item['name']) }}">
+                        </div>
+                        <div class="home-commodity-data">
+                            <h3>{{ $item['name'] }}</h3>
+                            @if ($item['latest'])
+                                <p class="home-commodity-value">Rp{{ number_format($item['latest']['price'], 0, ',', '.') }}<span>/kg</span></p>
+                                <p>Harga eceran Bali · <time datetime="{{ $item['latest']['date']->toDateString() }}">{{ $item['latest']['date']->translatedFormat('j F Y') }}</time></p>
+                                <p>Sumber: PIHPS Bank Indonesia</p>
+                                @if ($item['previous'])
+                                    <p>Pengamatan sebelumnya: Rp{{ number_format($item['previous']['price'], 0, ',', '.') }}/kg · <time datetime="{{ $item['previous']['date']->toDateString() }}">{{ $item['previous']['date']->translatedFormat('j F Y') }}</time></p>
+                                @endif
+                                @if ($item['isStale'])
+                                    <p class="text-warning">Data terakhir berusia lebih dari tujuh hari.</p>
+                                @elseif ($item['change'] !== null)
+                                    <p class="home-commodity-change">{{ $item['change'] === 0 ? 'Tetap' : ($item['change'] > 0 ? 'Naik ' : 'Turun ').'Rp'.number_format(abs($item['change']), 0, ',', '.') }} dibanding pengamatan sebelumnya.</p>
+                                @endif
+                            @else
+                                <p>Belum ada harga dari PIHPS Bank Indonesia.</p>
+                            @endif
+                            <a class="home-text-action" href="{{ route('prices.index', ['komoditas' => $slug]) }}">Lihat grafik harga <flux:icon.arrow-up-right class="size-4" /></a>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </fieldset>
+    </section>
 
-    <section class="ht-wrap ht-section" id="hasil-panen" tabindex="-1" aria-labelledby="product-title" data-scroll-reveal>
-        <div class="flex flex-wrap items-end justify-between gap-4">
-            <h2 id="product-title">Hasil Panen Terbaru</h2>
-            <a class="ht-button" href="{{ route('catalog.index') }}">Lihat semua hasil panen <flux:icon.arrow-right class="size-4" /></a>
+    @include('home.harvest-journey')
+
+    <section class="home-tools" aria-labelledby="tools-title">
+        <div class="ht-wrap home-tools-grid">
+            <div>
+                <h2 id="tools-title">Ada pertanyaan<br>tentang harga?</h2>
+                <p>Mulai dari data yang bisa diperiksa. Bandingkan komoditas, lihat tanggalnya, lalu tentukan langkah Anda.</p>
+                @if ($canCalculatePrice)
+                    <div class="home-calculator">
+                        <flux:icon.calculator class="size-6" aria-hidden="true" />
+                        <div><h3>Panen siap. Harga jualnya sudah tepat?</h3><p>Hitung biaya dan tambahan keuntungan per kilogram.</p>
+                        <a class="home-text-action" href="{{ route('calculator.show') }}">Buka kalkulator <flux:icon.arrow-up-right class="size-4" /></a></div>
+                    </div>
+                @endif
+            </div>
+            <div class="home-chat-wrap">@include('home.market-chat')</div>
         </div>
+    </section>
+
+    <section class="ht-wrap home-section" id="hasil-panen" tabindex="-1" aria-labelledby="product-title">
+        <header class="home-section-heading">
+            <div><h2 id="product-title">Dari kebun,<br>langsung untuk Anda.</h2><p>Hasil Panen Terbaru · Harga jual dan ketersediaan dari petani.</p></div>
+            <a class="ht-button" href="{{ route('catalog.index') }}">Lihat semua hasil panen <flux:icon.arrow-up-right class="size-4" /></a>
+        </header>
         @if ($featuredProducts->isEmpty())
-            <p class="ht-intro">Belum ada hasil panen yang diterbitkan.</p>
+            <div class="home-harvest-empty">
+                <img src="{{ asset('images/remake/cabai-merah-besar.png') }}" width="1254" height="1254" loading="lazy" alt="">
+                <div><h3>Panen berikutnya sedang dinantikan.</h3><p>Belum ada hasil panen yang diterbitkan.</p><p>Penawaran petani akan tampil di sini setelah diterbitkan. Anda tetap bisa mengecek referensi harga pasar.</p>
+                <a class="home-text-action" href="{{ route('prices.index') }}">Periksa harga pasar <flux:icon.arrow-right class="size-4" /></a></div>
+            </div>
         @else
-            <div class="ht-grid ht-market-grid">
+            <div class="ht-grid ht-market-grid home-products">
                 @foreach ($featuredProducts as $product)
-                    <x-catalog.product-card :$product animate-hover />
+                    <x-catalog.product-card :$product />
                 @endforeach
             </div>
         @endif
     </section>
 
-    <section id="cara-kerja" class="ht-wrap ht-steps" aria-labelledby="steps-title" data-scroll-reveal>
-        <p class="ht-eyebrow">Sederhana, dari awal hingga panen</p>
-        <h2 id="steps-title">Tiga langkah, lebih banyak kepastian.</h2>
-        <ol class="ht-home-cards">
-            @foreach ($steps as [$icon, $label, $description])
-                <li class="ht-card"><div class="ht-between"><span class="ht-icon"><flux:icon :name="$icon" /></span><span aria-hidden="true" class="ht-index">0{{ $loop->iteration }}</span></div><h3>{{ $label }}</h3><p>{{ $description }}</p></li>
-            @endforeach
-        </ol>
-    </section>
+    @include('home.price-guide')
 
-    <div class="ht-wrap ht-cta-wrap"><section class="ht-cta" data-scroll-reveal>
-        <p class="ht-eyebrow">Tumbuh bersama HargaTani</p>
-        <h2>Hasil kerja baik, layak dihargai dengan baik.</h2>
-        <p>Mulai dari satu harga yang lebih terbuka, satu panen yang lebih berarti.</p>
-        <a class="ht-button ht-gold" href="{{ $accountUrl }}">{{ auth()->check() ? 'Buka dashboard' : 'Mulai langkah Anda' }} ↗</a>
-    </section></div>
+    <section class="home-closing" aria-labelledby="closing-title">
+        <div class="ht-wrap">
+            <h2 id="closing-title">Harga lebih terbuka.<br>Panen lebih bermakna.</h2>
+            <div><p>Temukan hasil panen dan mulailah dari informasi yang lebih jelas.</p>
+            <a class="ht-button home-button-citron" href="{{ $accountUrl }}">{{ auth()->check() ? 'Buka dashboard' : 'Mulai langkah Anda' }} <flux:icon.arrow-up-right class="size-5" /></a></div>
+        </div>
+    </section>
 </x-layouts::public>

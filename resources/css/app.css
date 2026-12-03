@@ -5,6 +5,8 @@
 @import './auth.css';
 @import './market.css';
 @import './product-detail.css';
+@import './workspace.css';
+@import './home.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

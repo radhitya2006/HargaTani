@@ -6,8 +6,8 @@
     {{ filled($title ?? null) ? $title.' - '.config('app.name', 'Laravel') : config('app.name', 'Laravel') }}
 </title>
 
-<link rel="icon" href="{{ asset('brand/hargatani-icon.png') }}" type="image/png" sizes="256x256">
-<link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}" sizes="180x180">
+<link rel="icon" href="{{ asset('brand/remake-icon.png') }}" type="image/png">
+<link rel="apple-touch-icon" href="{{ asset('brand/remake-icon.png') }}">
 
 @fluxAppearance
 @vite(['resources/css/app.css', 'resources/js/app.js'])

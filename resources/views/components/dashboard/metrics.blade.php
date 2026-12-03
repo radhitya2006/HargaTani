@@ -1,6 +1,6 @@
 @props(['metrics'])
 
-<dl {{ $attributes->class('grid gap-4 md:grid-cols-3') }}>
+<dl {{ $attributes->class('dashboard-metrics grid gap-4 md:grid-cols-3') }}>
     @foreach ($metrics as $label => $value)
         <x-ui.panel class="min-w-0">
             <dt class="text-sm font-medium text-ink-muted">{{ $label }}</dt>

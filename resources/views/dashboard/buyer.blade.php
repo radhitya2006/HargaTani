@@ -10,7 +10,6 @@
 <x-layouts::app title="Dashboard Pembeli">
     <div class="space-y-8">
         <header>
-            <p class="mb-2 text-xs font-bold tracking-[.16em] text-primary uppercase">Selamat datang di ruang Anda</p>
             <x-ui.page-heading :title="'Halo, '.$firstName.'.'" description="Temukan hasil panen lokal untuk kebutuhan Anda hari ini.">
                 <x-slot:actions>
                     <flux:button variant="primary" icon-trailing="arrow-right" :href="route('catalog.index')">Jelajahi Hasil Panen</flux:button>
@@ -18,17 +17,12 @@
             </x-ui.page-heading>
         </header>
 
-        <section aria-label="Ringkasan pesanan dan hasil panen" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <section aria-label="Ringkasan pesanan dan hasil panen" class="buyer-summary">
             @foreach ($metrics as [$label, $value, $description, $icon, $href])
-                <a href="{{ $href }}" class="flex min-w-0 flex-col rounded-panel border border-line bg-surface p-5 transition-colors hover:border-primary">
-                    <div class="flex items-center justify-between gap-3">
-                        <h2 class="text-sm font-medium text-ink-muted">{{ $label }}</h2>
-                        <span class="grid size-9 shrink-0 place-items-center rounded-control bg-primary-soft text-primary">
-                            <flux:icon :name="$icon" class="size-5" aria-hidden="true" />
-                        </span>
-                    </div>
-                    <p class="mt-4 text-[2.125rem] leading-none font-bold tracking-tight text-primary tabular-nums">{{ number_format($value, 0, ',', '.') }}</p>
-                    <p class="mt-2 flex items-center justify-between gap-2 text-xs text-ink-muted">
+                <a href="{{ $href }}">
+                    <h2>{{ $label }}</h2>
+                    <strong>{{ number_format($value, 0, ',', '.') }}</strong>
+                    <p>
                         {{ $description }}
                         <flux:icon.arrow-up-right class="size-3.5 shrink-0" aria-hidden="true" />
                     </p>
@@ -45,11 +39,13 @@
             </div>
 
             @if ($orders->isEmpty())
-                <x-ui.panel class="border-dashed py-10! text-center shadow-none!">
-                    <flux:icon.shopping-bag class="mx-auto mb-3 size-8 text-primary" aria-hidden="true" />
-                    <p class="font-semibold">Belum ada pesanan aktif.</p>
-                    <p class="mt-2 text-sm text-ink-muted">Pesanan yang menunggu atau sudah diterima petani akan tampil di sini.</p>
-                </x-ui.panel>
+                <div class="workspace-empty">
+                    <flux:icon.shopping-bag aria-hidden="true" />
+                    <div>
+                        <p class="font-semibold">Belum ada pesanan aktif.</p>
+                        <p>Pesanan yang menunggu atau sudah diterima petani akan tampil di sini.</p>
+                    </div>
+                </div>
             @else
                 <ul class="space-y-4">
                     @foreach ($orders as $order)

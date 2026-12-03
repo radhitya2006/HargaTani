@@ -69,6 +69,26 @@ class SyncPihpsPricesTest extends TestCase
         $this->assertDatabaseCount('market_prices', 3);
     }
 
+    public function test_all_kilogram_variants_are_imported_without_aggregate_or_litre_prices(): void
+    {
+        $rows = [];
+        foreach (PriceCommodities::ALL as $item) {
+            // The live PIHPS label for curly chilli includes trailing whitespace.
+            $rows[] = ['name' => $item['name'].' ', 'level' => 2, '18/11/2026' => '15,500'];
+        }
+        $rows[] = ['name' => 'Beras', 'level' => 1, '18/11/2026' => '99,000'];
+        $rows[] = ['name' => 'Minyak Goreng Curah', 'level' => 2, '18/11/2026' => '19,000'];
+        Http::fake([PihpsBaliPrices::ENDPOINT.'*' => Http::response(['data' => $rows])]);
+
+        $this->artisan('pihps:sync', self::RANGE)->assertSuccessful();
+
+        $this->assertDatabaseCount('market_prices', 18);
+        foreach (array_keys(PriceCommodities::ALL) as $slug) {
+            $this->assertDatabaseHas('market_prices', ['commodity' => $slug, 'price_per_kg' => 15500]);
+        }
+        $this->assertDatabaseHas('price_sync_runs', ['inserted' => 18, 'status' => 'success', 'message' => null]);
+    }
+
     public function test_empty_report_is_recorded_as_failed(): void
     {
         Http::fake([PihpsBaliPrices::ENDPOINT.'*' => Http::response(['data' => []])]);
