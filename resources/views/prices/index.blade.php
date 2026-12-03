@@ -13,7 +13,7 @@
     }
 @endphp
 
-<x-layouts::public title="Harga Pasar">
+<x-layouts::browse title="Harga Pasar">
     <div class="ht-wrap market-page">
         <header class="market-header">
             <div class="market-title">
@@ -175,4 +175,4 @@
         </section>
         @endif
     </div>
-</x-layouts::public>
+</x-layouts::browse>

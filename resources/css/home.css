@@ -1,5 +1,5 @@
 /* White glass is a photographic surface; working data elsewhere stays opaque. */
-.ht-public, .ht-auth {
+.ht-public, .ht-auth, .ht-app {
     --glass-solid: #f7faf3;
     --glass-fill: #ffffffe0;
     --glass-edge: #ffffffc7;
@@ -8,7 +8,7 @@
     --glass-line: #163e3224;
     --glass-shadow: 0 12px 36px #092b1a18;
 }
-.dark :is(.ht-public, .ht-auth) {
+.dark :is(.ht-public, .ht-auth, .ht-app) {
     --glass-solid: #eaf1e4;
     --glass-fill: #eaf1e4ed;
     --glass-edge: #ffffff94;

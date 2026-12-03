@@ -39,13 +39,9 @@
             </div>
 
             @if ($orders->isEmpty())
-                <div class="workspace-empty">
-                    <flux:icon.shopping-bag aria-hidden="true" />
-                    <div>
-                        <p class="font-semibold">Belum ada pesanan aktif.</p>
-                        <p>Pesanan yang menunggu atau sudah diterima petani akan tampil di sini.</p>
-                    </div>
-                </div>
+                <x-ui.empty-state icon="shopping-bag" title="Belum ada pesanan aktif." description="Pesanan yang menunggu atau sudah diterima petani akan tampil di sini.">
+                    <flux:button :href="route('catalog.index')">Jelajahi Hasil Panen</flux:button>
+                </x-ui.empty-state>
             @else
                 <ul class="space-y-4">
                     @foreach ($orders as $order)
@@ -58,9 +54,7 @@
         <section aria-labelledby="recent-harvest-heading">
             <h2 id="recent-harvest-heading" class="mb-5 text-xl font-semibold tracking-tight">Terbaru dari kebun lokal</h2>
             @if ($products->isEmpty())
-                <x-ui.panel>
-                    <p class="text-ink-muted">Belum ada hasil panen dengan stok tersedia.</p>
-                </x-ui.panel>
+                <x-ui.empty-state icon="cube" title="Belum ada hasil panen dengan stok tersedia." />
             @else
                 <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                     @foreach ($products as $product)

@@ -7,10 +7,9 @@
         </x-ui.page-heading>
 
         @if ($products->isEmpty())
-            <x-ui.panel class="max-w-form">
-                <h2 class="text-lg font-semibold">Belum ada produk</h2>
-                <p class="mt-2 text-ink-muted">Tambahkan hasil panen pertama Anda dengan foto, harga per kg, dan lokasi pengambilan.</p>
-            </x-ui.panel>
+            <x-ui.empty-state icon="cube" title="Belum ada produk" description="Tambahkan hasil panen pertama Anda dengan foto, harga per kg, dan lokasi pengambilan.">
+                <flux:button variant="primary" :href="route('petani.products.create')" wire:navigate>Tambah produk</flux:button>
+            </x-ui.empty-state>
         @else
             <ul class="grid list-none gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ($products as $product)

@@ -195,7 +195,7 @@
 .market-chart-key span::before { content: ''; width: 1.5rem; border-top: 2px solid var(--color-primary); }
 .market-chart-key .market-chart-carried::before { border-top-style: dashed; }
 
-.market-filters label {
+.market-filters label, .market-select > label {
     display: block;
     margin-bottom: .4rem;
     font-size: .85rem;

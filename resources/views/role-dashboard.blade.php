@@ -3,8 +3,6 @@
         <x-ui.page-heading title="Dashboard Petani" :description="'Selamat datang, '.auth()->user()->name.'.'">
             <x-slot:actions>
                 <flux:button variant="primary" icon="plus" :href="route('petani.products.create')" wire:navigate>Tambah Produk</flux:button>
-                <flux:button :href="route('petani.products.index')" wire:navigate>Kelola Produk</flux:button>
-                <flux:button :href="route('calculator.show')">Kalkulator Harga Jual</flux:button>
                 <flux:button :href="route('orders.index')" wire:navigate>Pesanan Masuk</flux:button>
             </x-slot:actions>
         </x-ui.page-heading>

@@ -246,7 +246,7 @@ Status is brief and explicit. Sold-out chips use warning text on Warning Soft, w
 
 ### Cards / Containers
 
-Product cards use an opaque surface, a thin line, real product photography, price per kilogram, stock, district, and farmer identity. Padding is `1.2rem`. Landing photos are `16:10`; catalog photos are `4:3`. Catalog hover may add a border/shadow and a small motion-safe lift; landing cards remain quieter. Empty harvest content uses a soft, clearly explained illustration region rather than a fake listing. Workspace empty states use an opaque panel and a compact circular icon.
+Product cards use an opaque surface, a thin line, real product photography, price per kilogram, stock, district, and farmer identity. Padding is `1.2rem`. Landing photos are `16:10`; catalog photos are `4:3`. Catalog hover may add a border/shadow and a small motion-safe lift; landing cards remain quieter. Empty harvest content uses a soft, clearly explained illustration region rather than a fake listing. Workspace empty states share an opaque panel, a soft square icon, a short explanation, and an optional next action.
 
 ### Inputs / Fields
 
@@ -261,6 +261,10 @@ Public desktop links are centered, weight `650`, with underlined hover/current s
 ### Photographic Market Board / Authentication Glass
 
 The market board keeps three sourced, dated observations together with internal dividers; mobile replaces columns with rows. It has one glass perimeter, with forest values and muted forest units, dates, and source notes. The auth panel shares its pale material, blur, and ambient depth in both surrounding themes. Preserve the solid fallback and reduced-transparency treatment. The journey caption uses this same glass over the landscape; photographs remain separate framed images with visible AI disclosure and a complete static reduced-motion state.
+
+### Workspace continuity
+
+Authenticated catalog, product detail, market prices, calculator, and checkout retain the workspace navigation used by dashboards, product management, orders, and settings. Guests retain public navigation. Shared page headings wrap actions below the title when space is limited. Buyer and role dashboard summaries group related counts inside one opaque surface with internal dividers; narrow phones turn them into rows. Catalog columns respond to the available content width, including the space occupied by the sidebar. Catalog filters reuse the searchable market selector while retaining native select values and GET submission. The workspace header uses pale glass and forest text in either theme; working panels and dense information stay opaque. Mobile navigation returns focus after closing and respects reduced motion.
 
 ## Do's and Don'ts
 
