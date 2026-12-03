@@ -38,16 +38,20 @@ function initializeMarketChat() {
         const periods = element('ol', 'mt-2 grid gap-2');
         for (const result of results) {
             const row = element('li', 'rounded-control border border-line bg-background p-3');
-            row.append(element('p', 'text-sm font-semibold', `${result.period} hari`));
+            if (result.period) {
+                const heading = [`${result.period} hari`, result.region_name].filter(Boolean).join(' · ');
+                row.append(element('p', 'text-sm font-semibold', heading));
+            }
             const items = element('ul', 'mt-1 grid gap-1.5 text-sm');
             for (const item of result.items) {
-                const name = element('strong', 'font-semibold', item.commodity_name);
-                const detail = item.observed_on ? ` · ${formatDate(item.observed_on)}` : '';
+                const name = element('strong', 'font-semibold', item.region_name ?? item.commodity_name);
+                const detail = item.observed_on && result.start !== result.end ? ` · ${formatDate(item.observed_on)}` : '';
                 const line = element('li', 'wrap-anywhere');
                 line.append(name, document.createTextNode(` · ${item.text}${detail}`));
                 items.append(line);
             }
             if (result.items.length) row.append(items);
+            if (result.detail) row.append(element('p', 'mt-2 text-sm font-semibold', result.detail));
             if (result.missing.length) {
                 row.append(element('p', 'mt-1 text-xs text-ink-muted', `Belum ada pengamatan untuk ${result.missing.join(', ')}.`));
             }
@@ -69,7 +73,7 @@ function initializeMarketChat() {
         if (reference) {
             const observed = reference.observed_on ? ` · Tercatat ${formatDate(reference.observed_on)}` : '';
             message.append(
-                element('p', 'mt-1 text-xs text-ink-muted', reference.commodity_name),
+                element('p', 'mt-1 text-xs text-ink-muted', [reference.commodity_name, reference.region_name].filter(Boolean).join(' · ')),
                 attribution(reference.start, reference.end, ` · ${reference.count} pengamatan${observed}`),
             );
         }

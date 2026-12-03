@@ -17,6 +17,15 @@ final class PihpsBaliPrices
 
     public const MARKET_TYPE = 'tradisional';
 
+    public const DISTRICTS = [
+        'denpasar' => ['name' => 'Kota Denpasar', 'id' => 50],
+        'singaraja' => ['name' => 'Kota Singaraja', 'id' => 51],
+        'badung' => ['name' => 'Kab. Badung', 'id' => 319],
+        'tabanan' => ['name' => 'Kab. Tabanan', 'id' => 315],
+    ];
+
+    public const REGIONS = ['bali' => ['name' => 'Provinsi Bali', 'id' => ''], ...self::DISTRICTS];
+
     public const SOURCE_URL = 'https://www.bi.go.id/hargapangan/TabelHarga/PasarTradisionalDaerah';
 
     public const ENDPOINT = 'https://www.bi.go.id/hargapangan/WebSite/TabelHarga/GetGridDataDaerah';
@@ -24,7 +33,7 @@ final class PihpsBaliPrices
     /**
      * @return array{prices: array<string, array<string, int>>, warnings: list<string>}
      */
-    public function fetch(CarbonImmutable $from, CarbonImmutable $to): array
+    public function fetch(CarbonImmutable $from, CarbonImmutable $to, string $region = 'bali'): array
     {
         $prices = array_fill_keys(array_keys(PriceCommodities::ALL), []);
         $warnings = [];
@@ -40,7 +49,7 @@ final class PihpsBaliPrices
                     || ($e instanceof RequestException && $e->response->serverError()))
                 ->get(self::ENDPOINT, [
                     'price_type_id' => 1, 'comcat_id' => '', 'province_id' => 17,
-                    'regency_id' => '', 'market_id' => '', 'tipe_laporan' => 1,
+                    'regency_id' => self::REGIONS[$region]['id'], 'market_id' => '', 'tipe_laporan' => 1,
                     'start_date' => $start->toDateString(), 'end_date' => $end->toDateString(),
                 ])->throw()->json('data');
 

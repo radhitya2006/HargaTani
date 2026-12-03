@@ -11,9 +11,9 @@ use Illuminate\Support\Collection;
 final class MarketTrend
 {
     /** @return Stats */
-    public static function forCommodity(string $commodity, int $days): array
+    public static function forCommodity(string $commodity, int $days, string $region = 'bali'): array
     {
-        return self::forPeriods([$commodity], [$days])[$days][$commodity];
+        return self::forPeriods([$commodity], [$days], $region)[$days][$commodity];
     }
 
     /**
@@ -21,24 +21,52 @@ final class MarketTrend
      * @param  non-empty-list<int>  $periods
      * @return array<int, array<string, Stats>>
      */
-    public static function forPeriods(array $commodities, array $periods): array
+    public static function forPeriods(array $commodities, array $periods, string $region = 'bali'): array
     {
         $end = CarbonImmutable::today('Asia/Makassar');
-        $endDate = $end->toDateString();
-        $earliest = $end->subDays(max($periods) - 1)->toDateString();
-        $byCommodity = MarketPrice::query()->pihpsBali($commodities)
-            ->whereBetween('observed_on', [$earliest, $endDate])
-            ->where('price_per_kg', '>', 0)
-            ->orderBy('observed_on')->get(['commodity', 'observed_on', 'price_per_kg'])->groupBy('commodity');
+        $windows = array_map(fn (int $days): array => [
+            'period' => $days, 'start' => $end->subDays($days - 1)->toDateString(), 'end' => $end->toDateString(),
+        ], $periods);
         $results = [];
-        foreach ($periods as $days) {
-            $start = $end->subDays($days - 1)->toDateString();
-            foreach ($commodities as $commodity) {
-                $observations = ($byCommodity->get($commodity) ?? collect())
-                    ->filter(fn (MarketPrice $price): bool => $price->observed_on->toDateString() >= $start)
-                    ->values();
-                $results[$days][$commodity] = self::statistics($observations, $commodity, $start, $endDate);
+        foreach (self::forSelections($commodities, [$region], $windows) as $index => $regions) {
+            $results[$periods[$index]] = $regions[$region];
+        }
+
+        return $results;
+    }
+
+    /**
+     * @param  non-empty-list<string>  $commodities
+     * @param  non-empty-list<string>  $regions
+     * @param  non-empty-list<array{period: int|null, start: string, end: string}>  $windows
+     * @return list<array<string, array<string, Stats>>>
+     */
+    public static function forSelections(array $commodities, array $regions, array $windows): array
+    {
+        $prices = MarketPrice::query()->pihpsBali($commodities, $regions)
+            ->whereBetween('observed_on', [min(array_column($windows, 'start')), max(array_column($windows, 'end'))])
+            ->where('price_per_kg', '>', 0)
+            ->orderBy('observed_on')->get(['region', 'commodity', 'observed_on', 'price_per_kg']);
+        $byRegionAndCommodity = [];
+        foreach ($prices as $price) {
+            $byRegionAndCommodity[$price->region][$price->commodity][] = $price;
+        }
+
+        $results = [];
+        foreach ($windows as $window) {
+            $series = [];
+            foreach ($regions as $region) {
+                foreach ($commodities as $commodity) {
+                    $observations = collect($byRegionAndCommodity[$region][$commodity] ?? [])
+                        ->filter(function (MarketPrice $price) use ($window): bool {
+                            $date = $price->observed_on->toDateString();
+
+                            return $date >= $window['start'] && $date <= $window['end'];
+                        })->values();
+                    $series[$region][$commodity] = self::statistics($observations, $commodity, $window['start'], $window['end']);
+                }
             }
+            $results[] = $series;
         }
 
         return $results;

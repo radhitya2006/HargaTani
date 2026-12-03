@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property CarbonImmutable $observed_on
  * @property int $price_per_kg
+ * @property string $region
+ * @property string $commodity
  * @property \DateTimeInterface $imported_at
  */
 final class MarketPrice extends Model
@@ -30,11 +32,13 @@ final class MarketPrice extends Model
     /**
      * @param  Builder<self>  $query
      * @param  string|list<string>  $commodity
+     * @param  string|list<string>  $region
      */
     #[Scope]
-    protected function pihpsBali(Builder $query, string|array $commodity): void
+    protected function pihpsBali(Builder $query, string|array $commodity, string|array $region = 'bali'): void
     {
         $query->whereIn('commodity', (array) $commodity)
+            ->whereIn('region', (array) $region)
             ->where('province', PihpsBaliPrices::PROVINCE)
             ->where('market_type', PihpsBaliPrices::MARKET_TYPE);
     }

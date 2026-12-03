@@ -30,7 +30,8 @@ final class MarketChatTest extends TestCase
         $this->get(route('home'))->assertOk()->assertSee('<details id="tanya-harga-pasar"', escape: false)->assertSee('data-market-chat')
             ->assertSee('Percakapan tamu tidak disimpan oleh HargaTani.')->assertDontSee('Masuk untuk bertanya')
             ->assertDontSee('name="commodity"', escape: false)->assertDontSee('name="period"', escape: false)
-            ->assertSee('Komoditas termahal')->assertSee('Komoditas termurah');
+            ->assertSee('Komoditas termahal')->assertSee('Komoditas termurah')
+            ->assertSee('Bandingkan harga cabai rawit di Badung dan Denpasar');
         $this->get(route('prices.index'))->assertOk()->assertSee($homePanel)->assertDontSee('data-market-chat');
         $this->assertGuest();
     }
@@ -263,11 +264,11 @@ final class MarketChatTest extends TestCase
             ->push($this->candidate(['intent' => 'unclear']))]);
         $this->postJson(route('ai.market-chat'), $this->payload('Bandingkan harga cabai rawit dan bawang merah saja.'))
             ->assertOk()->assertJsonPath('reference', null)
-            ->assertJsonPath('text', 'Sebutkan satu komoditas atau minta perbandingan semua komoditas.');
+            ->assertJsonPath('text', 'Sebutkan komoditas dan daerah yang ingin dibandingkan.');
         foreach (['Bagaimana membatalkan pesanan?', 'Berapa?'] as $question) {
             $this->postJson(route('ai.market-chat'), $this->payload($question))->assertOk()
                 ->assertJsonPath('reference', null)
-                ->assertJsonPath('text', 'Saya bisa menjawab tentang harga PIHPS Bali. Coba “Komoditas apa yang paling mahal dalam 14 hari?” atau “Harga terakhir cabai rawit berapa?”.');
+                ->assertJsonPath('text', 'Tanyakan harga PIHPS untuk Provinsi Bali, Denpasar, Singaraja, Badung, atau Tabanan. Coba “Harga cabai rawit di Badung hari ini?” atau “Daerah mana yang harga bawang merahnya paling mahal?”.');
         }
     }
 
@@ -278,7 +279,7 @@ final class MarketChatTest extends TestCase
             ->push($this->candidate(['intent' => 'Rp999 dilaporkan']))
             ->push($this->candidate(['intent' => 'maximum', 'text' => 'Rp999']))
             ->push($this->candidate(['intent' => 'maximum', 'commodity' => 'tomat', 'periods' => [14]]))
-            ->push($this->candidate(['intent' => 'maximum', 'periods' => [60]]))
+            ->push($this->candidate(['intent' => 'maximum', 'periods' => [91]]))
             ->pushFailedConnection('Timed out')]);
         for ($i = 0; $i < 5; $i++) {
             $this->postJson(route('ai.market-chat'), $this->payload('tertingginya?'))
@@ -334,13 +335,107 @@ final class MarketChatTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_latest_regional_ranking_compares_one_date_and_keeps_ties(): void
+    {
+        $commodity = 'cabai-rawit-merah';
+        $this->addPrice('2026-11-23', 42000, $commodity, region: 'badung');
+        $this->addPrice('2026-11-23', 54000, $commodity, region: 'denpasar');
+        $this->addPrice('2026-11-23', 54000, $commodity, region: 'singaraja');
+        $this->addPrice('2026-11-20', 88000, $commodity, region: 'tabanan');
+        $this->addPrice('2026-11-24', 99000, $commodity);
+        $this->addPrice('2026-11-24', 90000, $commodity, province: 'Jawa Timur', region: 'tabanan');
+
+        $this->postJson(route('ai.market-chat'), ['question' => 'Di mana harga cabe rawit paling mahal?'])
+            ->assertOk()->assertJsonPath('text', 'Harga tertinggi Cabai Rawit Merah di daerah pantauan PIHPS Bali.')
+            ->assertJsonPath('results.0.start', '2026-11-23')
+            ->assertJsonPath('results.0.end', '2026-11-23')
+            ->assertJsonCount(2, 'results.0.items')
+            ->assertJsonPath('results.0.items.0.region_name', 'Kota Denpasar')
+            ->assertJsonPath('results.0.items.1.region_name', 'Kota Singaraja')
+            ->assertJsonPath('results.0.items.0.text', 'Rp54.000 per kg')
+            ->assertJsonPath('results.0.missing', ['Kab. Tabanan']);
+        Http::assertNothingSent();
+    }
+
+    public function test_region_in_free_text_controls_named_prices_and_period_ranking(): void
+    {
+        $commodity = 'cabai-rawit-merah';
+        $this->addPrice('2026-11-23', 42000, $commodity, region: 'badung');
+        $this->addPrice('2026-11-23', 54000, $commodity, region: 'denpasar');
+        $this->addPrice('2026-11-10', 39000, $commodity, region: 'denpasar');
+        $this->addPrice('2026-11-23', 20000, $commodity);
+
+        $this->postJson(route('ai.market-chat'), ['question' => 'Berapa cabai rawit di Badung kemarin?'])
+            ->assertOk()->assertJsonPath('reference.region_name', 'Kab. Badung')
+            ->assertJsonPath('text', 'Harga PIHPS pada 23 November 2026 adalah Cabai Rawit Merah Rp42.000 per kg.');
+        $this->postJson(route('ai.market-chat'), ['question' => 'Daerah termurah untuk cabai rawit dalam 14 dan 30 hari?'])
+            ->assertOk()->assertJsonPath('results.0.items.0.region_name', 'Kab. Badung')
+            ->assertJsonPath('results.1.items.0.region_name', 'Kota Denpasar')
+            ->assertJsonPath('results.1.items.0.observed_on', '2026-11-10');
+        $this->postJson(route('ai.market-chat'), ['question' => 'Daerah mana dengan harga cabai rawit termahal?'])
+            ->assertOk()->assertJsonPath('results.0.period', null)
+            ->assertJsonPath('results.0.items.0.region_name', 'Kota Denpasar');
+        $this->postJson(route('ai.market-chat'), ['question' => 'Harga cabai rawit di Kota Denpasar berapa?'])
+            ->assertOk()->assertJsonPath('reference.region_name', 'Kota Denpasar')
+            ->assertJsonPath('text', 'Harga terakhir Rp54.000 per kg pada 23 November 2026.');
+        Http::assertNothingSent();
+
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::response(
+            $this->candidate(['intent' => 'on_date', 'commodity' => $commodity, 'date' => '2026-11-23']),
+        )]);
+        $this->postJson(route('ai.market-chat'), ['question' => 'Berapa harga cabai rawit di Badung tanggal 23 November?'])
+            ->assertOk()->assertJsonPath('reference.region_name', 'Kab. Badung')
+            ->assertJsonPath('text', 'Harga PIHPS pada 23 November 2026 adalah Cabai Rawit Merah Rp42.000 per kg.');
+    }
+
+    public function test_free_text_compares_selected_districts_on_one_date_and_reports_the_gap(): void
+    {
+        $commodity = 'cabai-rawit-merah';
+        $this->addPrice('2026-11-24', 42000, $commodity, region: 'badung');
+        $this->addPrice('2026-11-24', 54000, $commodity, region: 'denpasar');
+        $this->addPrice('2026-11-23', 38000, $commodity, region: 'singaraja');
+        $this->addPrice('2026-11-24', 28000, $commodity, region: 'tabanan');
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::sequence()
+            ->push($this->candidate(['intent' => 'latest', 'commodity' => $commodity, 'regions' => ['badung', 'denpasar']]))
+            ->push($this->candidate(['intent' => 'minimum', 'commodity' => $commodity, 'regions' => ['denpasar', 'singaraja']]))]);
+
+        $this->postJson(route('ai.market-chat'), ['question' => 'Selisih harga cabe rawit Badung sama Denpasar berapa?'])
+            ->assertOk()->assertJsonPath('results.0.start', '2026-11-24')
+            ->assertJsonCount(2, 'results.0.items')->assertJsonPath('results.0.detail', 'Selisih harga Rp12.000 per kg.');
+        $this->postJson(route('ai.market-chat'), ['question' => 'Lebih murah cabe rawit Denpasar atau Singaraja?'])
+            ->assertOk()->assertJsonPath('results.0.items.0.commodity_name', 'Cabai Rawit Merah · Kota Denpasar')
+            ->assertJsonPath('results.0.missing', ['Cabai Rawit Merah · Kota Singaraja']);
+    }
+
+    public function test_free_text_supports_seven_days_and_comparing_commodities_between_dates(): void
+    {
+        $this->addPrice('2026-11-24', 42000, region: 'badung');
+        $this->addPrice('2026-11-20', 38000, region: 'badung');
+        $this->addPrice('2026-11-19', 54000, 'cabai-rawit-merah', region: 'badung');
+        $this->addPrice('2026-11-17', 10000, region: 'badung');
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::sequence()
+            ->push($this->candidate([
+                'intent' => 'average', 'commodities' => ['bawang-merah', 'cabai-rawit-merah'],
+                'start_date' => '2026-11-18', 'end_date' => '2026-11-20',
+            ]))]);
+
+        $this->postJson(route('ai.market-chat'), ['question' => 'Rata-rata bawang merah di Badung seminggu terakhir?'])
+            ->assertOk()->assertJsonPath('reference.start', '2026-11-18')
+            ->assertJsonPath('text', 'Harga rata-rata Rp40.000 per kg.');
+        Http::assertNothingSent();
+        $this->postJson(route('ai.market-chat'), ['question' => 'Bandingin rata-rata bawang merah sama cabe rawit Badung dari 18 sampai 20 November.'])
+            ->assertOk()->assertJsonPath('results.0.end', '2026-11-20')
+            ->assertJsonPath('results.0.items.0.text', 'Harga rata-rata Rp38.000 per kg.')
+            ->assertJsonPath('results.0.items.1.text', 'Harga rata-rata Rp54.000 per kg.');
+    }
+
     /** @return array{question: string, commodity: string, period: int} */
     private function payload(string $question, int $period = 14): array
     {
         return ['question' => $question, 'commodity' => 'bawang-merah', 'period' => $period];
     }
 
-    /** @param array<string, string|list<int>> $modelOutput */
+    /** @param array<string, string|list<int>|list<string>> $modelOutput */
     private function candidate(array $modelOutput): array
     {
         return ['candidates' => [[
@@ -349,10 +444,10 @@ final class MarketChatTest extends TestCase
         ]]];
     }
 
-    private function addPrice(string $date, int $price, string $commodity = 'bawang-merah', string $province = PihpsBaliPrices::PROVINCE): void
+    private function addPrice(string $date, int $price, string $commodity = 'bawang-merah', string $province = PihpsBaliPrices::PROVINCE, string $region = 'bali'): void
     {
         DB::table('market_prices')->insert([
-            'commodity' => $commodity, 'province' => $province,
+            'commodity' => $commodity, 'province' => $province, 'region' => $region,
             'market_type' => PihpsBaliPrices::MARKET_TYPE, 'observed_on' => $date,
             'price_per_kg' => $price, 'source_url' => PihpsBaliPrices::SOURCE_URL, 'imported_at' => now(),
         ]);

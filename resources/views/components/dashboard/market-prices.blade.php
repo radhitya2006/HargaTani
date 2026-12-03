@@ -1,12 +1,11 @@
 @props(['cards'])
 
-<section aria-labelledby="dashboard-market-heading">
-    <h2 id="dashboard-market-heading" class="text-xl font-semibold">Harga Pasar Bali</h2>
-    <p class="mt-1 text-sm text-ink-muted">Harga eceran pasar tradisional dari PIHPS Bank Indonesia.</p>
+<x-dashboard.section heading-id="dashboard-market-heading" title="Harga Pasar Bali">
+    <p class="text-sm text-ink-muted">Harga eceran pasar tradisional dari PIHPS Bank Indonesia.</p>
 
-    <div class="mt-4 grid gap-4 md:grid-cols-3">
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         @foreach ($cards as $slug => $card)
-            <x-ui.panel class="flex min-w-0 flex-col">
+            <x-ui.panel class="dashboard-card-hover flex min-w-0 flex-col">
                 <h3 class="font-semibold">{{ $card['name'] }}</h3>
                 @if ($card['latest'])
                     <p class="mt-3 text-2xl font-bold tracking-tight text-primary tabular-nums">
@@ -40,4 +39,4 @@
             </x-ui.panel>
         @endforeach
     </div>
-</section>
+</x-dashboard.section>

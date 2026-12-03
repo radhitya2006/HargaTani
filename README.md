@@ -60,6 +60,7 @@ HargaTani mengambil harga eceran per kilogram untuk **Bawang Merah Ukuran Sedang
 php artisan migrate
 php artisan pihps:sync --from=2026-11-10 --to=2026-11-18 --dry-run
 php artisan pihps:sync --from=2026-11-10 --to=2026-11-18
+php artisan pihps:sync --daerah=denpasar --from=2026-11-10 --to=2026-11-18
 ```
 
 Tanpa opsi tanggal, sinkronisasi mencakup sembilan hari kalender hingga hari ini di Bali. Opsi `--to` saja mengambil sembilan hari yang berakhir pada tanggal tersebut. Untuk pengisian awal, berikan rentang hingga 90 hari inklusif, misalnya `php artisan pihps:sync --from=2026-08-21 --to=2026-11-18`. Setiap permintaan mencakup maksimal tujuh hari untuk seluruh komoditas. Perintah memberi jeda satu detik antarpermintaan dan mencoba sekali lagi saat koneksi gagal atau server merespons 5xx.
@@ -68,9 +69,13 @@ Periksa jumlah pengamatan per komoditas di keluaran perintah. Tanggal kosong dil
 
 Tabel `price_sync_runs` menyimpan rentang, waktu, status, pesan, dan jumlah harga baru, berubah, atau tetap. Saat sumber mengoreksi harga, transaksi yang sama memperbarui `market_prices` dan menyimpan nilai lama serta baru di `market_price_revisions`. Mode `--dry-run` menampilkan pratinjau tanpa menulis ke MySQL. Penguncian berbasis berkas mencegah dua impor berjalan bersamaan di instalasi Laragon yang sama.
 
+Opsi `--daerah` menerima `bali` (default), `denpasar`, `singaraja`, `badung`, atau `tabanan`. Scheduler mengimpor setiap daerah dengan proses audit tersendiri. Di halaman `/harga`, pilihan daerah berlaku untuk harga terakhir, grafik, estimasi, dan ringkasan tren.
+
 ### Jadwal di Windows
 
-Jadwal Laravel ditetapkan Senin–Jumat pukul **12.00 WITA**. Dari PowerShell di root proyek dengan PHP Laragon pada PATH, jalankan:
+Jadwal Laravel berjalan Senin–Jumat pukul **12.00 WITA** untuk semua wilayah. Pukul **14.00 dan 16.00 WITA**, Laravel memeriksa lagi harga hari itu. Wilayah yang belum memiliki harga untuk ketiga komoditas disinkronkan ulang.
+
+Dari PowerShell di root proyek dengan PHP Laragon pada PATH, jalankan:
 
 ```powershell
 .\scripts\install-scheduler.ps1

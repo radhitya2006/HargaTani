@@ -15,7 +15,7 @@
 
     <div class="grid min-w-0 gap-4 border-t border-line p-4 sm:p-6">
         <p class="text-sm text-ink-muted">
-            Bandingkan harga eceran komoditas Bali dari
+            Tanyakan harga di Denpasar, Singaraja, Badung, atau Tabanan. Data dari
             <a class="ht-link underline" href="{{ PihpsBaliPrices::SOURCE_URL }}">PIHPS Bank Indonesia</a>.
         </p>
 
@@ -48,7 +48,7 @@
                     <label class="grid min-w-0 flex-[1_1_14rem] gap-1 text-sm font-medium">
                         Pertanyaan tentang harga pasar
                         <input type="text" name="question" required maxlength="300" autocomplete="off"
-                            placeholder="Contoh: Harga cabai rawit hari ini?"
+                            placeholder="Contoh: Bandingkan harga cabai rawit di Badung dan Denpasar"
                             class="min-h-11 w-full min-w-0 rounded-control border border-control-line bg-surface px-3 text-base">
                     </label>
                     <button type="submit" class="ht-button ht-primary cursor-pointer disabled:opacity-60">Kirim</button>

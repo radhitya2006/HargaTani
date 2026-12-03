@@ -11,9 +11,9 @@ final class MarketPriceSeries
      * @return array{observations: list<array{date: CarbonImmutable, price: int}>, latest: array{date: CarbonImmutable, price: int}|null,
      *     previous: array{date: CarbonImmutable, price: int}|null, change: int|null, isStale: bool}
      */
-    public static function forCommodity(string $commodity, ?int $days = null): array
+    public static function forCommodity(string $commodity, ?int $days = null, string $region = 'bali'): array
     {
-        $rows = MarketPrice::query()->pihpsBali($commodity)->orderByDesc('observed_on')->limit($days ?? 2)->get();
+        $rows = MarketPrice::query()->pihpsBali($commodity, $region)->orderByDesc('observed_on')->limit($days ?? 2)->get();
         $end = $rows->first()?->observed_on;
         $observations = [];
         if ($end !== null) {

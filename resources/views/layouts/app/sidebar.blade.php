@@ -3,7 +3,6 @@
     $roleDashboard = $role->value.'.dashboard';
     $isPetani = $role === \App\Enums\Role::Petani;
     $isAdmin = $role === \App\Enums\Role::Admin;
-    $dashboardRoute = $isAdmin ? 'dashboard' : $roleDashboard;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -15,17 +14,13 @@
         <flux:header class="ht-site-header">
             <x-sidebar-menu>
                 <x-slot:brand>
-                    <x-landing-brand :href="route($dashboardRoute)" aria-label="HargaTani, dashboard" wire:navigate />
+                    <x-landing-brand :href="route($roleDashboard)" aria-label="HargaTani, dashboard" wire:navigate />
                 </x-slot:brand>
 
                 <flux:sidebar.nav aria-label="Navigasi utama">
                     <flux:sidebar.group :heading="__('Platform')" class="grid">
-                        @if ($isAdmin)
-                            <flux:sidebar.item icon="home" class="min-h-11" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                                Ringkasan
-                            </flux:sidebar.item>
-                        @endif
-                        <flux:sidebar.item icon="layout-grid" class="min-h-11" :href="route($roleDashboard)" :current="request()->routeIs($roleDashboard)" wire:navigate>
+                        <flux:sidebar.item icon="layout-grid" class="min-h-11" :href="route($roleDashboard)"
+                            :current="request()->routeIs($roleDashboard) || ($isAdmin && request()->routeIs('dashboard'))" wire:navigate>
                             Dashboard {{ $role->label() }}
                         </flux:sidebar.item>
                         @if ($isPetani)
@@ -48,13 +43,11 @@
                     </flux:sidebar.group>
                 </flux:sidebar.nav>
 
-                @unless ($isAdmin)
-                    <div class="ht-sidebar-account">
-                        <a class="ht-button ht-primary" href="{{ route('home') }}">
-                            Kembali ke Beranda <flux:icon.arrow-up-right class="size-4" />
-                        </a>
-                    </div>
-                @endunless
+                <div class="ht-sidebar-account">
+                    <a class="ht-button ht-primary" href="{{ route('home') }}">
+                        Kembali ke Beranda <flux:icon.arrow-up-right class="size-4" />
+                    </a>
+                </div>
             </x-sidebar-menu>
 
             <flux:spacer />

@@ -170,6 +170,48 @@ class SyncPihpsPricesTest extends TestCase
         $this->assertDatabaseHas('market_prices', ['commodity' => 'cabai-merah-besar', 'price_per_kg' => 39550]);
     }
 
+    public function test_regional_imports_and_price_page_isolate_observations(): void
+    {
+        Http::fake(function (Request $request) {
+            $amount = match ($request['regency_id']) {
+                50 => '36,000',
+                319 => '32,000',
+                '' => '34,000',
+            };
+
+            return Http::response($this->report($amount));
+        });
+        foreach (['bali', 'denpasar', 'badung', 'denpasar'] as $region) {
+            $this->artisan('pihps:sync', self::RANGE + ['--daerah' => $region])->assertSuccessful();
+        }
+        $this->assertDatabaseCount('market_prices', 12);
+        $this->assertDatabaseCount('market_price_revisions', 0);
+        $this->get('/harga?daerah=denpasar')->assertOk()->assertSee('Rp36.000')
+            ->assertDontSee('Rp32.000')->assertDontSee('Rp34.000');
+        $this->get('/harga')->assertOk()->assertSee('Rp34.000')->assertDontSee('Rp36.000');
+        $this->get('/harga?daerah=tabanan')->assertOk()->assertSee('Lihat harga Provinsi Bali')
+            ->assertDontSee('data-market-chart');
+    }
+
+    public function test_catch_up_skips_complete_regions_and_imports_missing_commodities(): void
+    {
+        Http::fake([PihpsBaliPrices::ENDPOINT.'*' => Http::response($this->report())]);
+        $this->artisan('pihps:sync', self::RANGE + ['--daerah' => 'bali'])->assertSuccessful();
+        $this->artisan('pihps:sync', self::RANGE + ['--daerah' => 'badung'])->assertSuccessful();
+        DB::table('market_prices')->where('region', 'badung')->where('commodity', 'cabai-rawit-merah')->delete();
+
+        $catchUp = self::RANGE + ['--if-missing-today' => true];
+        $this->artisan('pihps:sync', $catchUp + ['--daerah' => 'bali'])
+            ->expectsOutput('Harga hari ini sudah lengkap.')->assertSuccessful();
+        Http::assertSentCount(2);
+        $this->assertDatabaseCount('price_sync_runs', 2);
+
+        $this->artisan('pihps:sync', $catchUp + ['--daerah' => 'badung'])->assertSuccessful();
+        Http::assertSentCount(3);
+        $this->assertDatabaseHas('price_sync_runs', ['region' => 'badung', 'status' => 'success', 'inserted' => 1]);
+        $this->assertDatabaseHas('market_prices', ['region' => 'badung', 'commodity' => 'cabai-rawit-merah', 'observed_on' => '2026-11-18']);
+    }
+
     private function report(string $latest = '31,750'): array
     {
         return ['data' => [

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\MarketPrice;
 use App\Services\MarketPriceImport;
 use App\Services\PihpsBaliPrices;
 use App\Support\PriceCommodities;
@@ -20,14 +21,23 @@ use UnexpectedValueException;
 final class SyncPihpsPrices extends Command
 {
     protected $signature = 'pihps:sync
+        {--daerah=bali : bali, denpasar, singaraja, badung, atau tabanan}
         {--from= : Tanggal awal (YYYY-MM-DD)}
         {--to= : Tanggal akhir (YYYY-MM-DD)}
+        {--if-missing-today : Lewati jika semua komoditas hari ini sudah tersedia}
         {--dry-run : Tampilkan hasil tanpa menyimpan ke database}';
 
     protected $description = 'Sinkronkan harga tiga komoditas pasar tradisional Bali dari PIHPS';
 
     public function handle(PihpsBaliPrices $pihps, MarketPriceImport $import): int
     {
+        $region = $this->option('daerah');
+        if (! is_string($region) || ! isset(PihpsBaliPrices::REGIONS[$region])) {
+            $this->error('Daerah PIHPS tidak dikenal.');
+
+            return self::INVALID;
+        }
+        $this->info(PihpsBaliPrices::REGIONS[$region]['name']);
         $today = CarbonImmutable::today('Asia/Makassar');
         $endDate = $this->option('to') ?? $today->toDateString();
         $startDate = $this->option('from');
@@ -64,13 +74,24 @@ final class SyncPihpsPrices extends Command
 
         $runId = null;
         try {
+            if ($this->option('if-missing-today') && $to->isSameDay($today)) {
+                $commodities = array_keys(PriceCommodities::ALL);
+                $available = MarketPrice::query()->pihpsBali($commodities, $region)
+                    ->where('observed_on', $today->toDateString())->where('price_per_kg', '>', 0)->count();
+                if ($available === count($commodities)) {
+                    $this->info('Harga hari ini sudah lengkap.');
+
+                    return self::SUCCESS;
+                }
+            }
+
             if (! $dryRun) {
                 $runId = DB::table('price_sync_runs')->insertGetId([
-                    'range_start' => $from->toDateString(), 'range_end' => $to->toDateString(),
+                    'region' => $region, 'range_start' => $from->toDateString(), 'range_end' => $to->toDateString(),
                     'started_at' => now(), 'status' => 'running',
                 ]);
             }
-            $report = $pihps->fetch($from, $to);
+            $report = $pihps->fetch($from, $to, $region);
             foreach ($report['warnings'] as $warning) {
                 $this->warn($warning);
             }
@@ -88,7 +109,7 @@ final class SyncPihpsPrices extends Command
                 throw new UnexpectedValueException('Tidak ada pengamatan PIHPS dalam rentang ini.');
             }
             if ($runId !== null) {
-                $counts = $import->store($runId, $report['prices'], implode("\n", $report['warnings']));
+                $counts = $import->store($runId, $report['prices'], implode("\n", $report['warnings']), $region);
                 Log::info('Sinkronisasi PIHPS selesai.', ['run_id' => $runId] + $counts);
                 $this->info("Disimpan: {$counts['inserted']} baru, {$counts['updated']} direvisi, {$counts['unchanged']} tetap.");
             }

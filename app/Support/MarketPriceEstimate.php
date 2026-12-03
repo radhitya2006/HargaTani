@@ -20,10 +20,10 @@ final readonly class MarketPriceEstimate
         public bool $isStale,
     ) {}
 
-    public static function forCommodity(string $commodity): self
+    public static function forCommodity(string $commodity, string $region = 'bali'): self
     {
         $today = CarbonImmutable::today('Asia/Makassar');
-        $rows = MarketPrice::query()->pihpsBali($commodity)
+        $rows = MarketPrice::query()->pihpsBali($commodity, $region)
             ->where('observed_on', '<=', $today->toDateString())
             ->where('price_per_kg', '>', 0)
             ->orderByDesc('observed_on')

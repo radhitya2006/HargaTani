@@ -55,7 +55,7 @@ final class DashboardController extends Controller
         $active = $totals->get(ProductStatus::Active->value);
         $soldOut = (int) ($active->sold_out ?? 0);
 
-        return view('role-dashboard', [
+        return view('dashboard.farmer', [
             'metrics' => [
                 'Tayang dengan stok' => (int) ($active->total ?? 0) - $soldOut,
                 'Draf' => (int) ($totals->get(ProductStatus::Draft->value)->total ?? 0),

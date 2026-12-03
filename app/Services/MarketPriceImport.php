@@ -11,9 +11,9 @@ final class MarketPriceImport
      * @param  array<string, array<string, int>>  $series
      * @return array{inserted: int, updated: int, unchanged: int}
      */
-    public function store(int $runId, array $series, string $message): array
+    public function store(int $runId, array $series, string $message, string $region = 'bali'): array
     {
-        return DB::transaction(function () use ($runId, $series, $message) {
+        return DB::transaction(function () use ($runId, $series, $message, $region) {
             $counts = ['inserted' => 0, 'updated' => 0, 'unchanged' => 0];
             $now = now();
 
@@ -21,14 +21,14 @@ final class MarketPriceImport
                 if ($prices === []) {
                     continue;
                 }
-                $existing = MarketPrice::query()->pihpsBali($slug)->whereIn('observed_on', array_keys($prices))
+                $existing = MarketPrice::query()->pihpsBali($slug, $region)->whereIn('observed_on', array_keys($prices))
                     ->lockForUpdate()->get()->keyBy(fn (MarketPrice $price) => $price->observed_on->toDateString());
                 $newRows = [];
                 foreach ($prices as $date => $amount) {
                     $price = $existing->get($date);
                     if ($price === null) {
                         $newRows[] = [
-                            'commodity' => $slug, 'province' => PihpsBaliPrices::PROVINCE,
+                            'region' => $region, 'commodity' => $slug, 'province' => PihpsBaliPrices::PROVINCE,
                             'market_type' => PihpsBaliPrices::MARKET_TYPE, 'observed_on' => $date,
                             'price_per_kg' => $amount, 'imported_at' => $now, 'source_url' => PihpsBaliPrices::SOURCE_URL,
                         ];

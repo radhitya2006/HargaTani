@@ -66,7 +66,7 @@
 }
 
 .market-filters {
-    grid-template-columns: minmax(0, 1fr) minmax(0, .65fr) auto;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .65fr) auto;
     align-items: end;
     padding: 1rem;
 }
@@ -201,7 +201,7 @@
     text-align: right;
 }
 
-@container (max-width: 38rem) {
+@container (max-width: 48rem) {
     .market-summary {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -210,12 +210,13 @@
         grid-template-columns: minmax(0, 1fr) minmax(0, .65fr);
     }
 
+    .market-filters > div:first-child,
     .market-filters button {
         grid-column: 1 / -1;
     }
 }
 
-@container (max-width: 22rem) {
+@container (max-width: 18rem) {
     .market-filters {
         grid-template-columns: minmax(0, 1fr);
     }
