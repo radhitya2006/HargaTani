@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Field;
 use App\Models\SavedCalculation;
 use App\Services\PihpsBaliPrices;
+use App\Support\FieldJournalCosts;
 use App\Support\HarvestCalculator;
 use App\Support\MarketPriceSeries;
 use App\Support\PriceCommodities;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\MessageBag;
 use Illuminate\Validation\ValidationException;
 
@@ -26,6 +29,22 @@ final class SellingPriceCalculatorController extends Controller
         $inputs = ['komoditas' => $commodity, 'daerah' => is_string($requestedRegion) ? $requestedRegion : 'bali'];
         if (! isset(PihpsBaliPrices::REGIONS[$inputs['daerah']])) {
             $inputs['daerah'] = 'bali';
+        }
+        if ($request->filled('lahan')) {
+            $request->validate(['lahan' => ['required', 'integer', 'min:1']]);
+            $field = Field::query()->findOrFail($request->integer('lahan'));
+            Gate::authorize('view', $field);
+            $dates = FieldJournalCosts::dates($request, $field);
+            $costs = FieldJournalCosts::summary($field, $dates['from'], $dates['to']);
+            if ($costs['total'] > 9_999_999_999) {
+                throw ValidationException::withMessages(['lahan' => 'Total biaya melebihi batas kalkulator. Persempit rentang tanggal pada jurnal.']);
+            }
+            $inputs['komoditas'] = isset(PriceCommodities::ALL[$field->crop_type]) ? $field->crop_type : '';
+            $inputs['mode'] = 'terperinci';
+            $inputs['rincian'] = array_map(strval(...), $costs['items']);
+            $inputs['biaya_panen'] = (string) $costs['total'];
+
+            return $this->page($inputs, journalSource: ['field' => $field, 'dates' => $dates, 'costs' => $costs]);
         }
         if ($request->user() && $request->filled('tersimpan')) {
             $request->validate(['tersimpan' => ['required', 'integer', 'min:1']]);
@@ -70,8 +89,9 @@ final class SellingPriceCalculatorController extends Controller
      * @param  array<string, mixed>  $inputs
      * @param  array{costPerKg: int, suggestedPrice: int}|null  $result
      * @param  array<string, mixed>|null  $analysis
+     * @param  array<string, mixed>|null  $journalSource
      */
-    private function page(array $inputs, ?MessageBag $validationErrors = null, ?array $result = null, ?array $analysis = null): Response
+    private function page(array $inputs, ?MessageBag $validationErrors = null, ?array $result = null, ?array $analysis = null, ?array $journalSource = null): Response
     {
         return response()->view('calculator.index', [
             'commodities' => PriceCommodities::ALL,
@@ -83,6 +103,7 @@ final class SellingPriceCalculatorController extends Controller
             'regions' => PihpsBaliPrices::REGIONS,
             'costItems' => HarvestCalculator::COST_ITEMS,
             'sourceUrl' => PihpsBaliPrices::SOURCE_URL,
-        ], $validationErrors === null ? 200 : 422)->header('Cache-Control', 'no-store');
+            'journalSource' => $journalSource,
+        ], $validationErrors === null ? 200 : 422)->header('Cache-Control', 'private, no-store');
     }
 }

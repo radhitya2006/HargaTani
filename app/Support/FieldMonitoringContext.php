@@ -101,6 +101,8 @@ final class FieldMonitoringContext
                 'weather_desc' => $weather->weather_desc,
                 'forecast_next_24h' => array_slice($weather->forecast_summary ?? [], 0, 4),
             ],
+            'field_journal' => $field->journalEntries()->latest('occurred_on')->latest('id')->limit(5)->get()
+                ->map(fn ($entry): array => ['date' => $entry->occurred_on->toDateString(), 'category' => $entry->category, 'farmer_report' => $entry->notes])->all(),
         ];
     }
 }

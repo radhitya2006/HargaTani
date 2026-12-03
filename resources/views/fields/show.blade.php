@@ -28,6 +28,8 @@
 
         <x-ui.page-heading :title="$field->name"
             :description="$fieldInfo['crop_name'].' · '.$field->district.', Bali · Luas '.number_format($fieldInfo['area_hectares'], 2, ',', '.').' ha'" />
+        <x-field-tabs :$field />
+        <div class="flex flex-wrap items-center gap-3 text-sm"><a class="ht-link inline-flex min-h-11 items-center underline" href="{{ route('petani.fields.journal', $field) }}">Catat kegiatan dan biaya</a><a class="ht-link inline-flex min-h-11 items-center underline" href="{{ route('petani.fields.tasks', $field) }}">{{ $pendingTasks }} tindakan belum selesai</a></div>
 
         @if (session('status'))
             <p role="status" class="rounded-control bg-primary-soft px-4 py-3 text-sm font-medium text-success">{{ session('status') }}</p>
@@ -56,7 +58,7 @@
             </x-ui.panel>
 
             <x-ui.panel>
-                <p class="text-xs font-medium text-ink-muted">Kesuburan Daun (NDVI)</p>
+                <p class="text-xs font-medium text-ink-muted">Indikator Kehijauan (NDVI)</p>
                 @if ($latestObs)
                     <p class="mt-1 text-2xl font-bold tabular-nums">{{ number_format($latestObs['ndvi'], 3, ',', '.') }}</p>
                     <p class="mt-1 text-xs font-medium text-primary">{{ $latestObs['classification']['label'] }}</p>
@@ -180,12 +182,12 @@
             </x-ui.panel>
         </div>
 
-        <x-ui.panel class="space-y-5">
+        <x-ui.panel class="space-y-5" id="saran-ai">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 class="text-lg font-semibold">Saran Perawatan Tanaman (Gemini AI)</h2>
                     <p class="text-xs text-ink-muted">
-                        Ringkasan dan saran tindakan berdasarkan kondisi kehijauan daun, umur tanaman, dan cuaca lahan Anda.
+                        Ringkasan dan saran tindakan berdasarkan kehijauan tanaman, umur tanaman, cuaca, dan lima catatan teks terbaru. Foto jurnal tidak dikirim ke AI.
                     </p>
                 </div>
                 <form action="{{ route('petani.fields.recommendations.generate', $field) }}" method="POST">
@@ -207,6 +209,7 @@
                     Ada pembaruan data ({{ match ($field->recommendation_stale_reason) {
                         'significant_ndvi_change' => 'perubahan kondisi daun cukup besar',
                         'relevant_weather_change' => 'perubahan cuaca signifikan',
+                        'journal_update' => 'catatan lapangan berubah',
                         default => 'data satelit terbaru',
                     } }}). Klik "Perbarui Saran AI" untuk melihat saran terbaru.
                 </p>
@@ -258,9 +261,12 @@
                         </div>
                         <div>
                             <h3 class="text-sm font-semibold">Langkah yang Disarankan</h3>
-                            <ul class="mt-2 list-disc space-y-1 ps-5 text-sm">
+                            <ul class="mt-2 space-y-4 text-sm">
                                 @foreach ($latestRecommendation->recommended_actions as $action)
-                                    <li>{{ $action }}</li>
+                                    <li class="space-y-2"><p>{{ $action }}</p>
+                                        @if(in_array($loop->index, $adoptedActions, true))<a class="ht-link inline-flex min-h-11 items-center underline" href="{{ route('petani.fields.tasks', $field) }}">Sudah di daftar tindakan</a>
+                                        @else<form action="{{ route('petani.fields.tasks.adopt', $field) }}" method="POST">@csrf<input type="hidden" name="recommendation_id" value="{{ $latestRecommendation->id }}"><input type="hidden" name="action_index" value="{{ $loop->index }}"><flux:button type="submit" size="sm" class="min-h-11">Masukkan ke daftar tindakan</flux:button></form>@endif
+                                    </li>
                                 @endforeach
                             </ul>
                         </div>
@@ -281,9 +287,9 @@
         <x-ui.panel class="space-y-5">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 class="text-lg font-semibold">Kesehatan &amp; Kehijauan Tanaman dari Satelit</h2>
+                    <h2 class="text-lg font-semibold">Indikator Kehijauan dari Satelit</h2>
                     <p class="text-xs text-ink-muted">
-                        Pantau perkembangan kesuburan daun dari waktu ke waktu (data satelit diperbarui berkala tiap ±5 hari, bukan siaran langsung).
+                        NDVI menunjukkan kehijauan vegetasi, bukan pengukuran kesuburan tanah atau diagnosis penyakit. Ketersediaan citra bergantung pada tanggal perekaman dan awan; bukan siaran langsung.
                     </p>
                 </div>
                 <form action="{{ route('petani.fields.observations.sync', $field) }}" method="POST">

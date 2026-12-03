@@ -59,6 +59,13 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::deleting(function (self $user): void {
+            Field::query()->where('user_id', $user->id)->eachById(fn (Field $field) => $field->delete());
+        });
+    }
+
     /**
      * Get the user's initials
      */

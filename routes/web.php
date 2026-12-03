@@ -6,17 +6,26 @@ use App\Http\Controllers\CalculatorAssistantController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FieldController;
+use App\Http\Controllers\FieldJournalController;
+use App\Http\Controllers\FieldLocationController;
+use App\Http\Controllers\FieldTaskController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MarketChatController;
 use App\Http\Controllers\MarketMonitoringController;
 use App\Http\Controllers\MarketPriceController;
+use App\Http\Controllers\NewsController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SellingPriceCalculatorController;
+use App\Http\Controllers\TeamMemberController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/berita', [NewsController::class, 'index'])->name('news.index');
+Route::get('/berita/{article}', [NewsController::class, 'show'])->whereNumber('article')->name('news.show');
+Route::post('/berita/{article}/analisis', [NewsController::class, 'analyze'])->whereNumber('article')->middleware('throttle:ai-assist')->name('news.analyze');
+Route::get('/tim/{slot}/foto', [TeamMemberController::class, 'photo'])->where('slot', '[1-4]')->name('team.photo');
 Route::middleware('guest')->group(function () {
     Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->middleware('throttle:10,1,google-auth:')->name('google.redirect');
     Route::get('/auth/google/complete', [GoogleAuthController::class, 'complete'])->name('google.complete');
@@ -52,6 +61,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('admin/dashboard', [DashboardController::class, 'admin'])->middleware('role:admin')->name('admin.dashboard');
+    Route::post('admin/berita/sinkron', [NewsController::class, 'sync'])->middleware(['role:admin', 'throttle:2,1'])->name('admin.news.sync');
+    Route::prefix('admin/tim')->name('admin.team.')->middleware('role:admin')->group(function () {
+        Route::get('/', [TeamMemberController::class, 'index'])->name('index');
+        Route::put('{slot}', [TeamMemberController::class, 'update'])->where('slot', '[1-4]')->name('update');
+        Route::delete('{slot}', [TeamMemberController::class, 'destroy'])->where('slot', '[1-4]')->name('destroy');
+    });
     Route::get('petani/dashboard', [DashboardController::class, 'petani'])->middleware('role:petani')->name('petani.dashboard');
     Route::get('pembeli/dashboard', [DashboardController::class, 'pembeli'])->middleware('role:pembeli')->name('pembeli.dashboard');
 
@@ -82,11 +97,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('petani/lahan')->name('petani.fields.')->middleware('role:petani')->group(function () {
         Route::get('/', [FieldController::class, 'index'])->name('index');
         Route::get('tambah', [FieldController::class, 'create'])->name('create');
+        Route::get('cari-lokasi', FieldLocationController::class)->middleware('throttle:10,1')->name('location.search');
         Route::post('/', [FieldController::class, 'store'])->name('store');
         Route::get('{field}', [FieldController::class, 'show'])->whereNumber('field')->name('show');
         Route::get('{field}/edit', [FieldController::class, 'edit'])->whereNumber('field')->name('edit');
         Route::patch('{field}', [FieldController::class, 'update'])->whereNumber('field')->name('update');
         Route::delete('{field}', [FieldController::class, 'destroy'])->whereNumber('field')->name('destroy');
+        Route::get('{field}/jurnal', [FieldJournalController::class, 'index'])->whereNumber('field')->name('journal');
+        Route::post('{field}/jurnal', [FieldJournalController::class, 'store'])->whereNumber('field')->name('journal.store');
+        Route::get('{field}/jurnal/{entry}/foto', [FieldJournalController::class, 'photo'])->whereNumber(['field', 'entry'])->name('journal.photo');
+        Route::delete('{field}/jurnal/{entry}', [FieldJournalController::class, 'destroy'])->whereNumber(['field', 'entry'])->name('journal.delete');
+        Route::get('{field}/tindakan', [FieldTaskController::class, 'index'])->whereNumber('field')->name('tasks');
+        Route::post('{field}/tindakan', [FieldTaskController::class, 'store'])->whereNumber('field')->name('tasks.store');
+        Route::post('{field}/tindakan-ai', [FieldTaskController::class, 'adopt'])->whereNumber('field')->name('tasks.adopt');
+        Route::patch('{field}/tindakan/{task}', [FieldTaskController::class, 'update'])->whereNumber(['field', 'task'])->name('tasks.update');
+        Route::delete('{field}/tindakan/{task}', [FieldTaskController::class, 'destroy'])->whereNumber(['field', 'task'])->name('tasks.delete');
         Route::post('{field}/cuaca', [FieldController::class, 'syncWeather'])->whereNumber('field')->name('weather.sync');
         Route::post('{field}/observasi/sync', [FieldController::class, 'syncSatellite'])->whereNumber('field')->name('observations.sync');
         Route::post('{field}/observasi', [FieldController::class, 'storeObservation'])->whereNumber('field')->name('observations.store');

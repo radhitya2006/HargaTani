@@ -52,33 +52,33 @@ final class NdviCalculator
         return match (true) {
             $ndvi < 0.15 => [
                 'code' => 'sangat_rendah',
-                'label' => 'Lahan Terbuka / Baru Tanam',
+                'label' => 'Kehijauan Sangat Rendah',
                 'tone' => 'warning',
-                'summary' => 'Daun tanaman masih sangat sedikit, wajar saat baru tanam atau setelah olah tanah.',
+                'summary' => 'Sinyal kehijauan vegetasi sangat rendah. Periksa umur tanaman, tutupan awan, dan kondisi lapangan.',
             ],
             $ndvi < 0.30 => [
                 'code' => 'rendah',
-                'label' => 'Tanaman Masih Jarang',
+                'label' => 'Kehijauan Rendah',
                 'tone' => 'warning',
-                'summary' => 'Kehijauan daun masih rendah; wajar di awal tanam, namun perlu dicek jika tanaman sudah agak besar.',
+                'summary' => 'Sinyal kehijauan rendah. Bandingkan dengan fase tanam dan catatan pemeriksaan lapangan.',
             ],
             $ndvi < 0.50 => [
                 'code' => 'sedang',
-                'label' => 'Pertumbuhan Cukup Baik',
+                'label' => 'Kehijauan Sedang',
                 'tone' => 'neutral',
-                'summary' => 'Tanaman tumbuh cukup baik. Pantau perkembangan berikutnya dan kecukupan air.',
+                'summary' => 'Sinyal kehijauan sedang. Perhatikan perubahan antarobservasi dan kondisi tanaman secara langsung.',
             ],
             $ndvi < 0.70 => [
                 'code' => 'baik',
-                'label' => 'Tanaman Sehat & Subur',
+                'label' => 'Kehijauan Tinggi',
                 'tone' => 'success',
-                'summary' => 'Daun tanaman hijau merata dan tumbuh sehat.',
+                'summary' => 'Sinyal kehijauan tinggi. Nilai ini tidak memastikan kesehatan tanaman atau kesuburan tanah.',
             ],
             default => [
                 'code' => 'sangat_lebat',
-                'label' => 'Daun Sangat Rimbun',
+                'label' => 'Kehijauan Sangat Tinggi',
                 'tone' => 'success',
-                'summary' => 'Daun sangat rimbun. Jaga jarak sirkulasi udara dan pantau kelembapan.',
+                'summary' => 'Sinyal kehijauan sangat tinggi. Cocokkan dengan fase tanam dan pemeriksaan lapangan.',
             ],
         };
     }

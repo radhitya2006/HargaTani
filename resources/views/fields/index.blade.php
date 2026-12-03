@@ -3,7 +3,7 @@
 <x-layouts::app title="Pantau Lahan">
     <div class="space-y-6">
         <x-ui.page-heading title="Pantau Lahan"
-            description="Pantau kesuburan tanaman, prakiraan cuaca, dan saran perawatan untuk setiap sawah atau kebun Anda.">
+            description="Pantau kehijauan tanaman, prakiraan cuaca, dan kegiatan untuk setiap sawah atau kebun Anda.">
             <x-slot:actions>
                 <flux:button variant="primary" icon="plus" :href="route('petani.fields.create')">Tambah Lahan</flux:button>
             </x-slot:actions>
@@ -15,7 +15,7 @@
 
         @if ($fields->isEmpty())
             <x-ui.empty-state icon="map" title="Belum ada lahan yang dipantau"
-                description="Tandai lokasi sawah atau kebun Anda di peta, pilih tanaman dan tanggal tanam, lalu pantau kesuburan daun serta cuacanya.">
+                description="Tandai lokasi sawah atau kebun Anda di peta, pilih tanaman dan tanggal tanam, lalu pantau kehijauan tanaman serta cuacanya.">
                 <flux:button variant="primary" :href="route('petani.fields.create')">Tambah lahan pertama</flux:button>
             </x-ui.empty-state>
         @else
@@ -52,7 +52,7 @@
                                     <dd class="text-xs text-ink-muted">Umur {{ $field->ageDays() }} hari</dd>
                                 </div>
                                 <div>
-                                    <dt class="text-ink-muted">Kesuburan Daun</dt>
+                                    <dt class="text-ink-muted">Kehijauan Tanaman</dt>
                                     @if ($obs)
                                         <dd class="mt-0.5 font-semibold tabular-nums">{{ number_format((float) $obs->ndvi, 3, ',', '.') }}</dd>
                                         <dd class="text-xs text-ink-muted">{{ $ndviClass['label'] }}</dd>
@@ -84,6 +84,7 @@
                             <flux:button class="mt-auto w-fit" :href="route('petani.fields.show', $field)">
                                 Lihat Kondisi Lahan
                             </flux:button>
+                            @if($field->pending_tasks_count > 0)<a class="ht-link inline-flex min-h-11 items-center text-sm underline" href="{{ route('petani.fields.tasks', $field) }}">{{ $field->pending_tasks_count }} tindakan belum selesai</a>@endif
                         </x-ui.panel>
                     </li>
                 @endforeach

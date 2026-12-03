@@ -24,3 +24,6 @@ foreach (array_keys(PihpsBaliPrices::REGIONS) as $region) {
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+Schedule::call(fn (): bool => Artisan::call('news:sync') === 0)
+    ->name('news:sync')->everyFiveMinutes()->withoutOverlapping(4);

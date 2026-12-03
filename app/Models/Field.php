@@ -29,6 +29,25 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable(['name', 'crop_type', 'planted_on', 'district', 'bmkg_adm4', 'notes'])]
 final class Field extends Model
 {
+    protected static function booted(): void
+    {
+        self::deleting(function (self $field): void {
+            $field->journalEntries()->eachById(fn (FieldJournalEntry $entry) => $entry->delete());
+        });
+    }
+
+    /** @return HasMany<FieldJournalEntry, $this> */
+    public function journalEntries(): HasMany
+    {
+        return $this->hasMany(FieldJournalEntry::class);
+    }
+
+    /** @return HasMany<FieldTask, $this> */
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(FieldTask::class);
+    }
+
     /** @return array<string, string> */
     protected function casts(): array
     {

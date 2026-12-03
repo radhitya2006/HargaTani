@@ -31,6 +31,10 @@ return [
         'access_token' => env('GEE_ACCESS_TOKEN'),
     ],
 
+    'field_geocoding' => [
+        'url' => env('FIELD_GEOCODING_URL', 'https://photon.komoot.io/api/'),
+    ],
+
     'copernicus' => [
         'client_id' => env('COPERNICUS_CLIENT_ID'),
         'client_secret' => env('COPERNICUS_CLIENT_SECRET'),

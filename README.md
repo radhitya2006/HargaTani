@@ -56,6 +56,14 @@ Untuk komputer baru, isi kredensial sendiri sebelum seeding. `php artisan db:see
 
 Peran memakai enum `App\Enums\Role` dan kolom enum MySQL, sehingga tidak membutuhkan tabel/seeder peran terpisah. Akun petani/pembeli dapat dibuat dari formulir registrasi.
 
+## Memetakan lahan
+
+Alur baru terdiri dari **lokasi dan batas → informasi tanaman → periksa dan simpan**. Pencarian desa/koordinat, perbaikan titik batas, jurnal foto/biaya, daftar tindakan AI, dan pengiriman rincian biaya ke kalkulator dijelaskan pada [panduan Pantau Lahan](docs/field-workflow.md).
+
+Pada **Pantau Lahan → Tambah Lahan**, gunakan **Gunakan lokasi saya** jika sedang berada di lahan, lalu izinkan akses lokasi browser. Peta mendekat ke perkiraan posisi perangkat dan menampilkan perkiraan akurasi. Jika izin sudah diberikan, formulir lahan baru memusatkan peta secara otomatis; formulir edit mempertahankan tampilan batas yang sudah tersimpan. Pergeseran peta atau penandaan titik saat menunggu lokasi tetap dihormati.
+
+Lokasi perangkat tidak otomatis menjadi batas lahan. Tandai minimal tiga sudut, periksa luasnya, lalu simpan. Lokasi kurang akurat, izin ditolak, atau pencarian gagal tetap memungkinkan penggeseran dan penandaan manual. GPS ponsel dapat membantu saat posisi laptop terlalu kasar. Akses lokasi memerlukan HTTPS pada hosting atau alamat localhost saat pengembangan; fitur memakai kemampuan browser tanpa API key tambahan. Titik perangkat tidak disimpan sebagai data lahan secara otomatis.
+
 ## Sinkronisasi harga PIHPS
 
 HargaTani mengambil **12 komoditas dan varian tanaman per kilogram**: enam beras, dua bawang, dan empat cabai. Daging, telur, dan gula tidak ditawarkan dalam pilihan aplikasi. Data lama tetap disimpan. Data berasal dari permintaan JSON yang dipakai [tabel PIHPS Bank Indonesia](https://www.bi.go.id/hargapangan/TabelHarga/PasarTradisionalDaerah), dengan cakupan pasar tradisional Bali. Endpoint ini tidak membutuhkan API key; [hafidznrg/PIHPS](https://github.com/hafidznrg/PIHPS/blob/main/docs/api-notes.md) mendokumentasikan endpoint internal yang sama, bukan layanan API key terpisah. Header `X-Requested-With` dan `Referer` mengikuti pembaca pada repositori tersebut. Minyak goreng belum dimasukkan karena [satuan PIHPS untuk minyak adalah liter](https://www.bi.go.id/hargapangan/Informasi/FAQ), sedangkan penyimpanan dan kalkulator aplikasi menggunakan kilogram. Nama sumber dicocokkan persis setelah spasi tepi dibuang; baris agregat tidak dianggap sebagai varian. Pembaca beranda dan `/harga` mengakses salinan lokal. Beranda dan dashboard tetap merangkum tiga pilihan utama, sementara `/harga`, kalkulator, dan filter katalog mengenali seluruh pilihan. Saat MySQL aktif, jalankan migrasi dan periksa hasil pengambilan.
@@ -90,6 +98,22 @@ Get-ScheduledTaskInfo -TaskName 'HargaTani - Laravel Scheduler'
 ```
 
 Task Scheduler menjalankan `artisan schedule:run` setiap menit melalui `php-win.exe` di direktori proyek agar jendela konsol tidak muncul. Jalankan kembali skrip pemasangan untuk memperbarui tugas HargaTani yang masih memakai `php.exe`. Akun Windows perlu dalam keadaan login, komputer terjaga, dan MySQL aktif pada waktunya. Jika jadwal terlewat, jalankan `php artisan pihps:sync` untuk menyusul. Hasil proses impor tersedia di `price_sync_runs` dan log Laravel. Untuk menjeda tugas Windows gunakan `Disable-ScheduledTask -TaskName 'HargaTani - Laravel Scheduler'`.
+
+## Profil tim dan animasi beranda
+
+Beranda memakai GSAP dan ScrollTrigger, yang dimuat hanya di beranda. Gulir tetap menggunakan perilaku browser. Preferensi pengurangan gerakan menampilkan profil secara statis dan mempertahankan penanda anggota aktif. Empat anggota diperkenalkan bergantian di bagian **Tim HargaTani**, tepat sebelum footer.
+
+Masuk sebagai admin, lalu buka **Anggota Tim** pada navigasi atau `/admin/tim`. Isi nama, NIM (disimpan sebagai teks agar nol awal tetap ada), dan peran untuk masing-masing anggota 1–4. Foto opsional menerima JPG, PNG, atau WebP maksimal 5 MB dan 6.000 piksel per sisi; gunakan foto tegak. Pratinjau muncul setelah berkas dipilih. **Simpan anggota** langsung memperbarui profil publik. Foto dapat diganti atau dihapus, dan **Kosongkan profil** menghapus profil beserta berkasnya. Slot kosong ditandai dengan jelas di beranda. Seluruh identitas dan foto yang diisi akan dapat dilihat pengunjung.
+
+Pada instalasi lain, jalankan `php artisan migrate` dan `npm install` lalu `npm run build` untuk menyiapkan tabel `team_members` dan pustaka animasi. Tidak memerlukan API key maupun tautan direktori storage; foto disajikan melalui endpoint publik khusus. Perubahan hanya dapat dilakukan akun admin yang aktif.
+
+Empat profil tim dan foto yang telah diisi ikut tersimpan pada `resources/data/team.json` serta `public/images/team/`. Migrasi `2026_12_04_020000_import_bundled_team_profiles` mengimpor slot yang belum ada ketika teman clone atau pindah branch lalu menjalankan `php artisan migrate`. Profil lokal yang sudah diedit tidak ditimpa. Untuk profil dengan NIM sama yang menunjuk unggahan privat yang tidak ada di komputer tersebut, foto paket digunakan; foto yang sengaja dikosongkan tetap kosong. Impor dapat diulang dengan `php artisan db:seed --class=TeamMemberSeeder` tanpa membutuhkan kredensial admin seeder. Mengubah profil melalui admin setelah ini mengubah database lokal; perbarui berkas profil dan foto paket lalu commit ulang jika perubahan berikutnya juga harus dibagikan lewat Git.
+
+## Berita pertanian
+
+Buka `/berita` untuk kabar pertanian/perkebunan dari ANTARA, ANTARA Bali, Ditjen Perkebunan Kementan dan detikFinance. Judul, cuplikan, tanggal dan artikel asli disertakan. **Jelaskan dampaknya** memakai konfigurasi Gemini yang sudah ada untuk menjelaskan kemungkinan pengaruh terhadap harga; angka PIHPS tetap ditampilkan terpisah, dan AI tidak membuat angka ramalan. Filter topik/komoditas/sumber dan pencarian tersedia, dengan carousel hingga sembilan berita terbaru di beranda. Semua berita memiliki foto sumber atau ilustrasi pertanian lokal yang diberi label jika foto sumber tidak tersedia.
+
+Jalankan `php artisan migrate` dan `php artisan news:sync` pada pemasangan baru, lalu bangun aset dengan `npm run build`. Feed diminta ulang setiap lima menit saat penjadwal aktif; kunjungan beranda/daftar berita juga memeriksa sumber bila data terakhir sudah lebih dari lima menit. Jika sumber gagal, berita terakhir tetap dapat dibaca. Admin dapat memperbarui sumber secara manual dari halaman berita. Tidak ada API key berita tambahan. Lihat [panduan berita dan batas analisis AI](docs/agriculture-news.md).
 
 ## Pengujian
 

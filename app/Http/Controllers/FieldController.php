@@ -30,6 +30,7 @@ final class FieldController extends Controller
         $fields = Field::query()
             ->where('user_id', $request->user()->id)
             ->with(['latestObservation', 'latestWeather', 'latestRecommendation'])
+            ->withCount(['tasks as pending_tasks_count' => fn ($query) => $query->whereNull('completed_at')])
             ->latest('id')
             ->paginate(12);
 
@@ -111,6 +112,8 @@ final class FieldController extends Controller
             'stacScenes' => $request->session()->get('stac_scenes_'.$field->id, []),
             'geminiAvailable' => GeminiAssistant::available(),
             'copernicusConfigured' => Sentinel2Service::copernicusConfigured(),
+            'pendingTasks' => $field->tasks()->whereNull('completed_at')->count(),
+            'adoptedActions' => $latestRecommendation ? $field->tasks()->where('field_recommendation_id', $latestRecommendation->id)->pluck('action_index')->all() : [],
         ]);
     }
 

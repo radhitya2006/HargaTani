@@ -16,12 +16,13 @@
 @endphp
 
 <x-layouts::public title="Beranda">
+    <div class="home-scroll-progress" aria-hidden="true"></div>
     <section class="home-opening" aria-labelledby="hero-title" data-home-scene="opening">
         <img class="home-backdrop" src="{{ asset('images/remake/hero.webp') }}" width="2400" height="800"
             alt="Ilustrasi petani memanen cabai di kebun Bali" fetchpriority="high">
         <div class="ht-wrap home-hero-content">
             <div class="home-hero-copy">
-                <h1 id="hero-title">Yang ditanam baik,<br><em>layak dihargai.</em></h1>
+                <h1 id="hero-title"><span class="home-hero-line">Yang ditanam baik,</span> <span class="home-hero-line"><em>layak dihargai.</em></span></h1>
                 <p>Pantau harga pasar dan pahami biaya panen.<br class="home-desktop-break"> Pertimbangkan langkah berikutnya untuk usaha tani Anda.</p>
                 <div class="home-hero-actions">
                     <a class="ht-button home-button-citron" href="{{ route('market.monitor') }}">Pantau harga pasar <flux:icon.arrow-up-right class="size-5" /></a>
@@ -143,12 +144,25 @@
     </section>
 
     @include('home.price-guide')
+    @if($latestNews->isNotEmpty())
+        <section class="ht-wrap home-section home-news" id="kabar-pertanian" aria-labelledby="home-news-title" data-news-carousel aria-roledescription="karusel">
+            <header class="home-section-heading"><div><h2 id="home-news-title">Kabar baru.<br>Konteks untuk panen Anda.</h2><p>Baca berita pertanian, lalu pahami kemungkinan dampaknya terhadap harga.</p></div><a class="ht-button" href="{{ route('news.index') }}">Semua berita <flux:icon.arrow-up-right class="size-4" /></a></header>
+            <div class="news-carousel-controls" hidden data-carousel-controls>
+                <button class="ht-button" type="button" data-carousel-toggle aria-pressed="false">Jeda pergantian otomatis</button>
+                <div><button class="ht-button" type="button" data-carousel-previous aria-label="Berita sebelumnya"><flux:icon.arrow-left class="size-5" /></button><button class="ht-button" type="button" data-carousel-next aria-label="Berita berikutnya"><flux:icon.arrow-right class="size-5" /></button></div>
+                <p data-carousel-status role="status" aria-live="polite">Geser untuk menjelajahi berita.</p>
+            </div>
+            <div class="home-news-list" data-carousel-track aria-label="Berita pertanian terbaru" tabindex="0">@foreach($latestNews as $newsArticle)<x-news.story :article="$newsArticle" />@endforeach</div>
+        </section>
+    @endif
 
     <section class="home-closing" aria-labelledby="closing-title" data-home-scene="closing">
+        <figure class="home-closing-photo" aria-hidden="true"><img src="{{ asset('images/remake/auth.webp') }}" width="1122" height="1402" loading="lazy" alt=""></figure>
         <div class="ht-wrap">
             <h2 id="closing-title"><span>Harga lebih terbuka.</span><span>Panen lebih bermakna.</span></h2>
             <div><p>Temukan hasil panen dan mulailah dari informasi yang lebih jelas.</p>
             <a class="ht-button home-button-citron" href="{{ $accountUrl }}">{{ auth()->check() ? 'Buka dashboard' : 'Mulai langkah Anda' }} <flux:icon.arrow-up-right class="size-5" /></a></div>
         </div>
     </section>
+    @include('home.team')
 </x-layouts::public>

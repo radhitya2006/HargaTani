@@ -28,6 +28,8 @@ Nama HargaTani dan konteks pertanian Bali dipertahankan. Bahasa Indonesia sederh
 
 ## Evidence on Hand
 
+4 Desember 2026: berita pertanian/perkebunan menampilkan judul, cuplikan RSS, waktu dan tautan penerbit terpilih (ANTARA, ANTARA Bali, Ditjen Perkebunan, detikFinance). InfoSAWIT dinonaktifkan. Setiap berita memiliki foto sumber atau ilustrasi lokal berlabel; feed diperiksa setiap lima menit dan saat kunjungan bila sudah lama. Beranda menyediakan carousel berita otomatis dengan kontrol jeda dan reduced motion. AI menjelaskan kemungkinan mekanisme pengaruh pada harga berdasarkan cuplikan dan acuan PIHPS yang sesuai, tanpa angka ramalan, klaim sebab-akibat pasti atau harga pengganti untuk komoditas yang tidak dipantau. Analisis dan harga sumber ditampilkan terpisah. Empat profil tim beserta foto aktual disertakan sebagai aset dan diimpor saat migrasi tanpa menimpa suntingan lokal. Lihat docs/agriculture-news.md.
+
 Foto beranda petani dan sawah, foto autentikasi terasering, tiga foto komoditas, logo terang dan gelap di public/. Harga berasal dari database PIHPS, produk dan pesanan berasal dari pengguna. Tidak ada bukti testimoni, volume transaksi, atau peningkatan pendapatan yang boleh dikarang.
 
 ## Product Principles

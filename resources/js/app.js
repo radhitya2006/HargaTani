@@ -5,6 +5,9 @@ import './product-description.js';
 import './price-monitor.js';
 import './harvest-calculator.js';
 import './home-motion.js';
+import './news-impact.js';
+import './news-carousel.js';
+import { initializeFieldFlow } from './field-flow.js';
 
 const chart = document.querySelector('[data-market-chart]');
 
@@ -18,6 +21,7 @@ if (chart) {
 }
 
 function initializeFieldWidgets() {
+    initializeFieldFlow();
     if (document.querySelector('[data-field-map-editor], [data-field-map-view]')) {
         import('./field-map.js');
     }

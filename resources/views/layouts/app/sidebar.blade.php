@@ -44,12 +44,16 @@
                                 Pantau Lahan
                             </flux:sidebar.item>
                         @endif
+                        @if ($isAdmin)
+                            <flux:sidebar.item icon="users" class="min-h-11" :href="route('admin.team.index')" :current="request()->routeIs('admin.team.*')">Anggota Tim</flux:sidebar.item>
+                        @endif
                         <flux:sidebar.item icon="shopping-bag" class="min-h-11" :href="route('catalog.index')" :current="request()->routeIs('catalog.*')">
                             Hasil Panen
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="chart-bar" class="min-h-11" :href="route('market.monitor')" :current="request()->routeIs('prices.*', 'market.monitor')">
                             Harga Pasar
                         </flux:sidebar.item>
+                        <flux:sidebar.item icon="newspaper" class="min-h-11" :href="route('news.index')" :current="request()->routeIs('news.*')">Berita Pertanian</flux:sidebar.item>
                         <flux:sidebar.item icon="arrows-right-left" class="min-h-11" :href="route('market.compare')" :current="request()->routeIs('market.compare')">Bandingkan Wilayah</flux:sidebar.item>
                         @can('use-selling-price-calculator')
                             <flux:sidebar.item icon="calculator" class="min-h-11" :href="route('calculator.show')" :current="request()->routeIs('calculator.*')">

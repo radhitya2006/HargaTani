@@ -20,6 +20,7 @@
                 <a href="{{ route('calculator.show') }}" @if(request()->routeIs('calculator.*')) aria-current="page" @endif>Kalkulator Harga</a>
             @endcan
             <a href="{{ route('catalog.index') }}" @if(request()->routeIs('catalog.*')) aria-current="page" @endif>Hasil Panen</a>
+            <a href="{{ route('news.index') }}" @if(request()->routeIs('news.*')) aria-current="page" @endif>Berita Pertanian</a>
         </nav>
         <div class="public-header-actions">
             <x-theme-toggle compact />
@@ -50,7 +51,9 @@
                         <a href="{{ route('market.monitor') }}">Harga Pasar</a>
                         <a href="{{ route('market.compare') }}">Bandingkan Wilayah</a>
                         <a href="{{ route('catalog.index') }}">Hasil Panen</a>
+                        <a href="{{ route('news.index') }}">Berita Pertanian</a>
                         <a href="{{ route('home') }}#cara-kerja">Cara kerja</a>
+                        <a href="{{ route('home') }}#tim">Tim HargaTani</a>
                     </nav>
                     <nav aria-label="Akun"><strong>Akun</strong>
                         @auth

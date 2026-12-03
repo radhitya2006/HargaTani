@@ -8,7 +8,10 @@
 @import './workspace.css';
 @import './home.css';
 @import './home-motion.css';
+@import './home-team.css';
+@import './news.css';
 @import './monitor.css';
+@import './field-work.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

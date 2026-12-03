@@ -19,6 +19,9 @@
             </x-slot:actions>
         </x-ui.page-heading>
         <x-market-tabs :$commodity :$region />
+        @if($journalSource ?? null)
+            <section class="monitor-notice" aria-label="Biaya dari jurnal lahan"><h2 class="font-semibold">Biaya dari jurnal {{ $journalSource['field']->name }}</h2><p class="mt-2">{{ $journalSource['costs']['count'] }} catatan, {{ $journalSource['dates']['from'] }} sampai {{ $journalSource['dates']['to'] }}. Total Rp{{ number_format($journalSource['costs']['total'], 0, ',', '.') }}. Periksa rincian, pilih komoditas yang sesuai, lalu isi berat panen. Biaya belum tercatat tetap perlu ditambahkan.</p><a class="home-text-action" href="{{ route('petani.fields.journal', ['field' => $journalSource['field'], 'mulai' => $journalSource['dates']['from'], 'sampai' => $journalSource['dates']['to']]) }}">Kembali ke jurnal biaya</a></section>
+        @endif
         <div class="calculator-layout">
             <form action="{{ route('calculator.calculate') }}" method="POST" class="calculator-form" data-calculator-form novalidate>
                 @csrf

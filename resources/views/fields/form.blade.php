@@ -21,13 +21,23 @@
             description="Tandai batas sawah atau kebun Anda di peta, lalu isi jenis tanaman dan tanggal tanam." />
 
         <form action="{{ $field ? route('petani.fields.update', $field) : route('petani.fields.store') }}"
-            method="POST" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+            method="POST" class="field-flow space-y-5" data-field-flow data-initial-step="{{ $errors->hasAny(['name', 'crop_type', 'planted_on', 'district', 'notes', 'bmkg_adm4']) ? 1 : 0 }}">
             @csrf
             @if ($field)
                 @method('PATCH')
             @endif
 
-            <x-ui.panel class="space-y-5">
+            <ol class="field-flow-steps" data-field-step-nav hidden aria-label="Tahap penambahan lahan">
+                @foreach(['Lokasi & batas', 'Informasi tanaman', 'Periksa & simpan'] as $step)
+                    <li><button type="button" data-field-step-link="{{ $loop->index }}"><span aria-hidden="true">{{ $loop->iteration }}</span>{{ $step }}</button></li>
+                @endforeach
+            </ol>
+            <x-field-messages />
+
+            @include('fields.map-editor')
+
+            <x-ui.panel class="space-y-5" data-field-step="1" aria-labelledby="field-details-title">
+                <h2 class="text-xl font-semibold" id="field-details-title" tabindex="-1">Informasi tanaman dan lahan</h2>
                 <flux:input name="name" label="Nama lahan" :value="$fieldValue('name', $field?->name)"
                     placeholder="Contoh: Sawah Subak Munggu Blok A" required maxlength="120" />
 
@@ -63,44 +73,19 @@
                     </div>
                 </details>
 
-                <input type="hidden" id="polygon-geojson-input" name="polygon_geojson"
-                    value="{{ is_string($geojsonValue) ? $geojsonValue : '' }}">
-
-                @error('polygon_geojson')
-                    <p class="rounded-control bg-warning-soft px-3 py-2 text-sm text-danger" role="alert">{{ $message }}</p>
-                @enderror
-
-                <flux:button type="submit" variant="primary" class="w-full sm:w-auto">
-                    {{ $field ? 'Simpan perubahan' : 'Simpan & pantau lahan' }}
-                </flux:button>
             </x-ui.panel>
 
-            <x-ui.panel class="space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-lg font-semibold">Peta Lokasi &amp; Batas Lahan</h2>
-                        <p class="text-sm text-ink-muted" id="polygon-summary">
-                            Klik minimal 3 titik di sekeliling lahan pada peta.
-                        </p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <flux:button type="button" size="sm" data-field-map-center>Pusat kabupaten</flux:button>
-                        <flux:button type="button" size="sm" data-field-map-undo>Hapus titik</flux:button>
-                        <flux:button type="button" size="sm" data-field-map-clear>Reset</flux:button>
-                    </div>
-                </div>
-
-                <div class="relative z-0 h-80 w-full overflow-hidden rounded-control border border-line bg-background sm:h-[26rem]"
-                    data-field-map-editor
-                    data-geojson-target="#polygon-geojson-input"
-                    data-summary-target="#polygon-summary"
-                    data-district-centers='@json($districtCenters)'
-                    aria-label="Peta interaktif untuk menandai batas lahan"></div>
-
-                <p class="text-xs text-ink-muted">
-                    Luas lahan dihitung otomatis dari titik batas yang Anda tandai di peta.
-                </p>
+            <x-ui.panel class="space-y-5" data-field-step="2" hidden aria-labelledby="field-review-title">
+                <h2 class="text-xl font-semibold" id="field-review-title" tabindex="-1">Periksa sebelum disimpan</h2>
+                <dl class="field-review-list" data-field-review></dl>
+                <p class="text-sm text-ink-muted">Pastikan batas pada peta sesuai lahan Anda. Luas merupakan perkiraan dari titik batas, bukan pengukuran sertifikat tanah.</p>
             </x-ui.panel>
+            <p data-field-flow-status class="text-sm text-danger" role="status" aria-live="polite"></p>
+            <div class="field-flow-controls">
+                <flux:button type="button" data-field-previous hidden class="min-h-11">Kembali</flux:button>
+                <flux:button type="button" variant="primary" data-field-next hidden class="min-h-11">Lanjut ke informasi tanaman</flux:button>
+                <flux:button type="submit" variant="primary" data-field-save class="min-h-11">{{ $field ? 'Simpan perubahan' : 'Simpan & pantau lahan' }}</flux:button>
+            </div>
         </form>
     </div>
 </x-layouts::app>
