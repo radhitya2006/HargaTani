@@ -1,4 +1,4 @@
-@props(['title', 'heading', 'description'])
+@props(['title' => null, 'heading' => null, 'description' => null])
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -8,13 +8,26 @@
     <body class="ht-auth">
         <x-skip-link />
 
-        <div class="ht-auth-story">
-            <img class="ht-auth-photo" src="{{ asset('images/auth-rice-terraces.webp') }}" width="1280" height="1600" alt="">
-            <x-landing-brand class="ht-brand--on-dark" />
+        <div class="auth-landscape" aria-hidden="true">
+            <img class="ht-auth-photo" src="{{ asset('images/remake/auth.webp') }}" width="1122" height="1402" alt="">
+        </div>
 
+        <header class="auth-topbar">
+            <a class="auth-brand" href="{{ route('home') }}" aria-label="HargaTani, beranda">
+                <img src="{{ asset('brand/remake-logo.png') }}" alt="HargaTani" width="2172" height="724">
+            </a>
+            <div class="auth-toolbar ht-glass">
+                <a href="{{ route('home') }}" class="ht-auth-back" aria-label="Kembali ke beranda">
+                    <flux:icon.arrow-left class="size-4" />
+                    <span>Kembali ke beranda</span>
+                </a>
+                <x-theme-toggle compact />
+            </div>
+        </header>
+
+        <div class="ht-auth-story">
             <div class="ht-auth-story-copy">
-                <x-app-logo-icon class="ht-auth-emblem" />
-                <p class="ht-auth-tagline">Langkah baik,<br>dimulai dari sini.</p>
+                <p class="ht-auth-tagline">Dari tanah Bali,<br><em>untuk hari esok.</em></p>
                 <p class="ht-auth-story-description">
                     Kenali harga, temukan peluang, dan bangun hubungan yang lebih dekat dengan hasil panen lokal.
                 </p>
@@ -22,28 +35,24 @@
         </div>
 
         <main id="main-content" tabindex="-1" class="ht-auth-main">
-            <div class="flex items-center justify-between gap-3">
-                <a href="{{ route('home') }}" class="ht-auth-back">
-                    <flux:icon.arrow-left class="size-4" />
-                    Kembali ke beranda
-                </a>
-                <x-theme-toggle compact />
-            </div>
-
-            <div class="ht-auth-content">
-                <header class="ht-auth-heading">
-                    <p>HargaTani · Akun Anda</p>
-                    <h1>{{ $heading }}</h1>
-                    <div>{{ $description }}</div>
-                </header>
-
-                <x-auth-session-status :status="session('status')" />
+            <div class="ht-auth-content ht-glass">
+                @if ($heading)
+                    <header class="ht-auth-heading">
+                        <h1>{{ $heading }}</h1>
+                        <div>{{ $description }}</div>
+                    </header>
+                    <x-auth-session-status :status="session('status')" />
+                @endif
 
                 {{ $slot }}
 
-                <div class="ht-auth-switch">{{ $switch }}</div>
+                @isset($switch)
+                    <div class="ht-auth-switch">{{ $switch }}</div>
+                @endisset
             </div>
         </main>
+
+        <footer class="auth-image-credit">Ilustrasi visual dibuat dengan AI.</footer>
 
         @fluxScripts
     </body>

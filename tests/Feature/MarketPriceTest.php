@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Services\PihpsBaliPrices;
+use App\Support\PriceCommodities;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,20 @@ class MarketPriceTest extends TestCase
             ->assertSee('Data belum cukup. Tersedia 0 dari 7 pengamatan');
         $this->get('/harga?komoditas=cabai-merah&periode=30')
             ->assertRedirect(route('prices.index', ['komoditas' => 'cabai-merah-besar', 'periode' => 30]));
+    }
+
+    public function test_additional_commodity_can_be_filtered_without_expanding_featured_home_cards(): void
+    {
+        $this->addPrice('beras-medium-1', '2026-11-18', 15500, region: 'denpasar');
+        $this->addPrice('beras-medium-1', '2026-11-18', 16900);
+        $this->addPrice('cabai-merah-keriting', '2026-11-18', 44000);
+
+        $this->get('/harga?komoditas=beras-medium-1&daerah=denpasar&periode=30')->assertOk()
+            ->assertViewHas('commodity', 'beras-medium-1')->assertViewHas('region', 'denpasar')->assertViewHas('days', 30)
+            ->assertSee('name="daerah"', false)->assertSee('value="denpasar" selected', false)
+            ->assertSee('Rp15.500')->assertSee('Beras Kualitas Medium I')->assertDontSee('Rp44.000')->assertDontSee('Rp16.900');
+        $this->get('/harga?komoditas=cabai-merah-keriting')->assertOk()->assertSee('Rp44.000');
+        $this->get('/')->assertOk()->assertViewHas('marketCards', fn (array $cards) => array_keys($cards) === PriceCommodities::FEATURED);
     }
 
     public function test_sparse_calendar_windows_are_anchored_to_latest_observation(): void
@@ -76,10 +91,10 @@ class MarketPriceTest extends TestCase
         }
     }
 
-    private function addPrice(string $slug, string $date, int $amount, string $province = 'Bali', string $marketType = 'tradisional'): void
+    private function addPrice(string $slug, string $date, int $amount, string $province = 'Bali', string $marketType = 'tradisional', string $region = 'bali'): void
     {
         DB::table('market_prices')->insert([
-            'commodity' => $slug, 'province' => $province, 'market_type' => $marketType,
+            'commodity' => $slug, 'province' => $province, 'market_type' => $marketType, 'region' => $region,
             'observed_on' => $date, 'price_per_kg' => $amount, 'imported_at' => now(),
             'source_url' => PihpsBaliPrices::SOURCE_URL,
         ]);

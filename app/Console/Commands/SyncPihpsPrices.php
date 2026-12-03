@@ -27,7 +27,7 @@ final class SyncPihpsPrices extends Command
         {--if-missing-today : Lewati jika semua komoditas hari ini sudah tersedia}
         {--dry-run : Tampilkan hasil tanpa menyimpan ke database}';
 
-    protected $description = 'Sinkronkan harga tiga komoditas pasar tradisional Bali dari PIHPS';
+    protected $description = 'Sinkronkan harga komoditas per kilogram di pasar tradisional Bali dari PIHPS';
 
     public function handle(PihpsBaliPrices $pihps, MarketPriceImport $import): int
     {

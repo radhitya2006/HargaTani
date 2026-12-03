@@ -44,11 +44,15 @@ final class MarketRegionQuestion
         if (preg_match('/\b(?:prediksi|prakiraan|besok|lusa|mendatang|kenapa|mengapa|penyebab|saran|tanggal|minggu|pekan|bulan|sejak|sampai|hingga|antara|bandingkan|dibanding|vs|selain|kecuali)\b|\b\d{1,4}[\/.-]\d{1,2}\b|\b(?:januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)\b/iu', $context) === 1) {
             return null;
         }
+        if (preg_match('/\b(?:beras|bawang\s+putih|(?:cabai|cabe)\s+(?:merah\s+)?keriting|daging|ayam|sapi|telur|gula|minyak)\b/iu', $question) === 1) {
+            return null;
+        }
         $matches = [];
         foreach ([
             'bawang-merah' => '/\bbawang\s+merah\b/iu',
             'cabai-merah-besar' => '/\b(?:cabai|cabe)\s+(?:merah\s+besar|besar(?:\s+merah)?)\b/iu',
-            'cabai-rawit-merah' => '/\b(?:cabai|cabe)\s+rawit(?:\s+merah)?\b/iu',
+            'cabai-rawit-merah' => '/\b(?:cabai|cabe)\s+rawit\b(?!\s+hijau\b)(?:\s+merah)?/iu',
+            'cabai-rawit-hijau' => '/\b(?:cabai|cabe)\s+rawit\s+hijau\b/iu',
         ] as $commodity => $pattern) {
             if (preg_match($pattern, $question) === 1) {
                 $matches[] = $commodity;

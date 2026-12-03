@@ -6,10 +6,15 @@
         data-market-chat data-url="{{ route('ai.market-chat') }}" data-csrf="{{ csrf_token() }}"
     @endif>
     <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-panel p-4 sm:px-6 [&::-webkit-details-marker]:hidden">
-        <h3 class="flex items-center gap-2 text-lg font-semibold">
-            <flux:icon.chat-bubble-left-right class="size-5 shrink-0 text-primary" />
-            Tanya Harga Pasar
-        </h3>
+        <div class="min-w-0">
+            <h3 class="flex items-center gap-2 text-lg font-semibold">
+                <flux:icon.chat-bubble-left-right class="size-5 shrink-0 text-primary" />
+                Tanya Harga Pasar
+            </h3>
+            @if (! GeminiAssistant::available())
+                <p class="mt-1 text-xs text-ink-muted">Asisten belum tersedia. Referensi harga tetap bisa diperiksa.</p>
+            @endif
+        </div>
         <flux:icon.chevron-down class="size-5 shrink-0 text-ink-muted group-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200" />
     </summary>
 

@@ -54,7 +54,9 @@ Peran memakai enum `App\Enums\Role` dan kolom enum MySQL, sehingga tidak membutu
 
 ## Sinkronisasi harga PIHPS
 
-HargaTani mengambil harga eceran per kilogram untuk **Bawang Merah Ukuran Sedang, Cabai Merah Besar, dan Cabai Rawit Merah** melalui permintaan JSON yang dipakai [tabel PIHPS Bank Indonesia](https://www.bi.go.id/hargapangan/TabelHarga/PasarTradisionalDaerah). Pembaca beranda dan `/harga` mengakses salinan lokal. Saat MySQL aktif, jalankan migrasi dan periksa hasil pengambilan.
+HargaTani mengambil **18 komoditas dan varian per kilogram**: enam beras, dua bawang, empat cabai, tiga daging, satu telur, dan dua gula. Data berasal dari permintaan JSON yang dipakai [tabel PIHPS Bank Indonesia](https://www.bi.go.id/hargapangan/TabelHarga/PasarTradisionalDaerah), dengan cakupan pasar tradisional Bali. Minyak goreng belum dimasukkan karena [satuan PIHPS untuk minyak adalah liter](https://www.bi.go.id/hargapangan/Informasi/FAQ), sedangkan penyimpanan dan kalkulator aplikasi menggunakan kilogram. Nama sumber dicocokkan persis setelah spasi tepi dibuang; baris agregat tidak dianggap sebagai varian. Pembaca beranda dan `/harga` mengakses salinan lokal. Beranda dan dashboard tetap merangkum tiga pilihan utama, sementara `/harga`, kalkulator, dan filter katalog mengenali seluruh pilihan. Saat MySQL aktif, jalankan migrasi dan periksa hasil pengambilan.
+
+Filter `/harga` menyediakan pencarian komoditas serta pilihan daerah dan periode dengan keyboard. Pilihan baru diterapkan setelah tombol **Terapkan filter** ditekan. Ketika JavaScript tidak tersedia, formulir tetap bekerja melalui pilihan bawaan browser.
 
 ```powershell
 php artisan migrate
@@ -73,7 +75,7 @@ Opsi `--daerah` menerima `bali` (default), `denpasar`, `singaraja`, `badung`, at
 
 ### Jadwal di Windows
 
-Jadwal Laravel berjalan Senin–Jumat pukul **12.00 WITA** untuk semua wilayah. Pukul **14.00 dan 16.00 WITA**, Laravel memeriksa lagi harga hari itu. Wilayah yang belum memiliki harga untuk ketiga komoditas disinkronkan ulang.
+Jadwal Laravel berjalan Senin–Jumat pukul **12.00 WITA** untuk semua wilayah. Pukul **14.00 dan 16.00 WITA**, Laravel memeriksa lagi harga hari itu. Wilayah yang belum memiliki harga untuk semua komoditas dan varian disinkronkan ulang.
 
 Dari PowerShell di root proyek dengan PHP Laragon pada PATH, jalankan:
 
@@ -119,6 +121,6 @@ Panel moderasi/nonaktifkan akun belum tersedia. Fondasi sudah menolak login dan 
 2. Isi `GEMINI_API_KEY` dan `GEMINI_MODEL` di `.env` lokal. Gunakan ID model Gemini yang mendukung `generateContent` dan keluaran JSON terstruktur di akun Anda. Jalankan `php artisan config:clear` setelah mengubah konfigurasi. [Referensi Gemini](https://aistudio.google.com/api-reference/generate-content)
 3. Jalankan `npm.cmd run build` atau `npm.cmd run dev`. Buka **Beranda** dan cari **Tanya Harga Pasar** di bawah kartu harga. Chatbot bisa dipakai tanpa masuk. Coba **Komoditas termahal** atau ketik “Harga tertinggi cabai rawit merah dalam 14, 30, dan 90 hari?”. Jika komoditas atau waktu tidak disebut, chatbot memakai semua komoditas atau 14 hari sebagai nilai awal.
 
-Pilihan komoditas dan periode yang disebut dalam pertanyaan diutamakan. Coba juga “Harga cabai rawit tanggal 20 November 2026?” untuk mencari satu tanggal pengamatan. Jika pertanyaan tidak menyebut tahun, chatbot memakai tahun berjalan dalam WITA. Laravel membandingkan tiga komoditas PIHPS yang tersedia berdasarkan harga ekstrem per kg yang tercatat, serta menyertakan tanggal, periode, dan sumber. Harga terakhir, tertinggi, dan terendah bisa ditampilkan dengan satu pengamatan. Ringkasan dan perubahan perlu minimal dua pengamatan. Percakapan hanya ada di halaman yang sedang dibuka.
+Pilihan komoditas dan periode yang disebut dalam pertanyaan diutamakan. Coba juga “Harga cabai rawit tanggal 20 November 2026?” untuk mencari satu tanggal pengamatan. Jika pertanyaan tidak menyebut tahun, chatbot memakai tahun berjalan dalam WITA. Laravel membandingkan komoditas PIHPS yang tersedia berdasarkan harga ekstrem per kg yang tercatat, serta menyertakan tanggal, periode, dan sumber. Harga terakhir, tertinggi, dan terendah bisa ditampilkan dengan satu pengamatan. Ringkasan dan perubahan perlu minimal dua pengamatan. Percakapan hanya ada di halaman yang sedang dibuka.
 
 Batas permintaan adalah 10 kali per menit per akun. Statistik dan grafik tetap tersedia saat Gemini gagal atau konfigurasi belum diisi. Tes memakai respons Gemini palsu yang dapat dijalankan tanpa API key.

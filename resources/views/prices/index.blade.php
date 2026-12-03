@@ -39,31 +39,11 @@
         @endif
 
         <form action="{{ route('prices.index') }}" method="GET" class="ht-card market-filters" aria-label="Filter harga pasar">
-            <div>
-                <label for="komoditas">Komoditas</label>
-                <select id="komoditas" name="komoditas">
-                    @foreach ($commodities as $slug => $item)
-                        <option value="{{ $slug }}" @selected($commodity === $slug)>{{ $item['name'] }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label for="daerah">Daerah</label>
-                <select id="daerah" name="daerah">
-                    @foreach ($regions as $key => $area)
-                        <option value="{{ $key }}" @selected($region === $key)>{{ $area['name'] }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label for="periode">Periode</label>
-                <select id="periode" name="periode">
-                    @foreach ($periods as $period)
-                        <option value="{{ $period }}" @selected($days === $period)>{{ $period }} hari</option>
-                    @endforeach
-                </select>
-            </div>
-            <button class="ht-button ht-primary" type="submit">Terapkan filter</button>
+            <x-market-select name="komoditas" label="Komoditas" :options="array_map(fn ($item) => $item['name'], $commodities)" :value="$commodity" searchable />
+            <x-market-select name="daerah" label="Daerah" :options="array_map(fn ($area) => $area['name'], $regions)" :value="$region" hint="Wilayah pantauan PIHPS" />
+            <x-market-select name="periode" label="Periode" :options="array_combine($periods, array_map(fn ($period) => $period.' hari', $periods))" :value="$days" />
+            <button class="ht-button ht-primary market-filter-submit" type="submit"><flux:icon.adjustments-horizontal class="size-4" /> Terapkan filter</button>
+            <p class="market-filter-note">{{ count($commodities) }} komoditas &amp; varian · Harga per kg</p>
         </form>
 
         @if ($latest === null)

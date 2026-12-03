@@ -62,10 +62,10 @@ final class PihpsBaliPrices
             $seen = [];
             foreach ($data as $row) {
                 if (! is_array($row) || ! in_array($row['level'] ?? null, [2, '2'], true)
-                    || ! is_string($row['name'] ?? null) || ! isset($slugs[$row['name']])) {
+                    || ! is_string($row['name'] ?? null) || ! isset($slugs[trim($row['name'])])) {
                     continue;
                 }
-                $slug = $slugs[$row['name']];
+                $slug = $slugs[trim($row['name'])];
                 if (isset($seen[$slug])) {
                     throw new UnexpectedValueException("Baris komoditas ganda: $slug.");
                 }

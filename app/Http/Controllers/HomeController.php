@@ -12,7 +12,7 @@ final class HomeController extends Controller
     public function __invoke(): View
     {
         $marketCards = [];
-        foreach (PriceCommodities::ALL as $slug => $item) {
+        foreach (PriceCommodities::featured() as $slug => $item) {
             $marketCards[$slug] = $item + MarketPriceSeries::forCommodity($slug, PriceCommodities::PERIODS[0]);
         }
 
