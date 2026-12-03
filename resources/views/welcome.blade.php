@@ -28,7 +28,6 @@
                     <a class="home-text-action" href="{{ route('prices.index') }}">Lihat harga pasar <flux:icon.arrow-right class="size-4" /></a>
                 </div>
             </div>
-            <p class="home-image-credit">Ilustrasi visual dibuat dengan AI.</p>
         </div>
 
         <section class="ht-wrap home-market-board ht-glass" id="harga-pasar" tabindex="-1" aria-labelledby="market-title">
@@ -71,7 +70,6 @@
                         <flux:icon.arrow-up-right class="size-5" aria-hidden="true" />
                     </label>
                 @endforeach
-                <p class="home-photo-note">Gambar komoditas adalah ilustrasi AI, bukan foto produk yang dijual.</p>
             </div>
             <div class="home-commodity-panels">
                 @foreach ($marketCards as $slug => $item)

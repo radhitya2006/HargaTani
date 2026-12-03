@@ -1,4 +1,4 @@
-@props(['name', 'label', 'options', 'value', 'searchable' => false])
+@props(['name', 'label', 'options', 'value', 'searchable' => false, 'images' => []])
 
 <div class="market-select" data-market-select @if($searchable) data-searchable @endif>
     <label for="{{ $name }}">{{ $label }}</label>
@@ -7,8 +7,11 @@
             <option value="{{ $key }}" @selected((string) $value === (string) $key)>{{ $option }}</option>
         @endforeach
     </select>
-    <div class="market-select-enhanced" hidden>
+    <div class="market-select-enhanced {{ $images ? 'market-select-with-images' : '' }}" hidden>
         <div class="market-select-control">
+            @if ($images)
+                <img class="market-select-current-image" src="{{ $images[$value] }}" alt="" width="36" height="36">
+            @endif
             <input id="{{ $name }}-input" type="text" role="combobox" aria-autocomplete="{{ $searchable ? 'list' : 'none' }}"
                 aria-expanded="false" aria-controls="{{ $name }}-options" autocomplete="off" spellcheck="false"
                 @if(!$searchable) readonly @endif placeholder="{{ $searchable ? 'Cari komoditas…' : 'Pilih periode' }}">
@@ -19,6 +22,9 @@
             <ul id="{{ $name }}-options" role="listbox" aria-label="{{ $label }}">
                 @foreach ($options as $key => $option)
                     <li id="{{ $name }}-option-{{ $loop->index }}" role="option" data-value="{{ $key }}" aria-selected="{{ (string) $value === (string) $key ? 'true' : 'false' }}">
+                        @isset($images[$key])
+                            <img src="{{ $images[$key] }}" alt="" width="40" height="40" loading="lazy">
+                        @endisset
                         <span>{{ $option }}</span>
                         <flux:icon.check aria-hidden="true" class="market-select-check" />
                     </li>

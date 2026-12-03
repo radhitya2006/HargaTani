@@ -42,6 +42,7 @@
                         <div>{{ $description }}</div>
                     </header>
                     <x-auth-session-status :status="session('status')" />
+                    @error('google')<p class="auth-info auth-info-error" role="alert">{{ $message }}</p>@enderror
                 @endif
 
                 {{ $slot }}
@@ -52,7 +53,6 @@
             </div>
         </main>
 
-        <footer class="auth-image-credit">Ilustrasi visual dibuat dengan AI.</footer>
 
         @fluxScripts
     </body>

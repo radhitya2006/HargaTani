@@ -10,7 +10,6 @@
         <div class="harvest-story-caption ht-glass">
             <span>Kenali acuannya.<br>Hargai panennya.</span>
         </div>
-        <figcaption>Ilustrasi visual dibuat dengan AI. Foto produk asli tersedia pada penawaran petani.</figcaption>
     </figure>
     <div class="harvest-story-copy">
         <h2 id="journey-title">Langkah sederhana.<br>Pilihan yang lebih jelas.</h2>

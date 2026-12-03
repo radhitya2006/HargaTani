@@ -40,6 +40,8 @@ function initializeMarketSelects() {
         function choose(option) {
             if (!option) return;
             select.value = option.dataset.value;
+            const image = root.querySelector('.market-select-current-image');
+            if (image) image.src = option.querySelector('img').src;
             for (const item of options) item.setAttribute('aria-selected', String(item === option));
             select.dispatchEvent(new Event('change', { bubbles: true }));
             close();

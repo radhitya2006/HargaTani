@@ -55,6 +55,17 @@ class MarketPriceTest extends TestCase
         $this->get('/')->assertSee('Rp64.750')->assertSee('Rp33.000');
     }
 
+    public function test_excluded_commodities_are_not_offered_and_existing_observations_are_preserved(): void
+    {
+        foreach (['daging-sapi-1', 'gula-lokal', 'telur-ayam-ras'] as $slug) {
+            $this->addPrice($slug, '2026-11-18', 130000);
+            $this->get('/harga?komoditas='.$slug)->assertOk()
+                ->assertViewHas('commodity', PriceCommodities::DEFAULT)
+                ->assertDontSee('value="'.$slug.'"', false)->assertDontSee('Rp130.000');
+        }
+        $this->assertDatabaseCount('market_prices', 3);
+    }
+
     public function test_one_observation_and_staleness_threshold_in_bali(): void
     {
         $this->addPrice('bawang-merah', '2026-11-10', 30000);

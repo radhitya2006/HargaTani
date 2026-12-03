@@ -69,7 +69,7 @@ class SyncPihpsPricesTest extends TestCase
         $this->assertDatabaseCount('market_prices', 3);
     }
 
-    public function test_all_kilogram_variants_are_imported_without_aggregate_or_litre_prices(): void
+    public function test_crop_variants_are_imported_without_aggregate_or_excluded_prices(): void
     {
         $rows = [];
         foreach (PriceCommodities::ALL as $item) {
@@ -78,15 +78,18 @@ class SyncPihpsPricesTest extends TestCase
         }
         $rows[] = ['name' => 'Beras', 'level' => 1, '18/11/2026' => '99,000'];
         $rows[] = ['name' => 'Minyak Goreng Curah', 'level' => 2, '18/11/2026' => '19,000'];
+        $rows[] = ['name' => 'Daging Sapi Kualitas 1', 'level' => 2, '18/11/2026' => '130,000'];
+        $rows[] = ['name' => 'Gula Pasir Lokal', 'level' => 2, '18/11/2026' => '18,000'];
+        $rows[] = ['name' => 'Telur Ayam Ras Segar', 'level' => 2, '18/11/2026' => '30,000'];
         Http::fake([PihpsBaliPrices::ENDPOINT.'*' => Http::response(['data' => $rows])]);
 
         $this->artisan('pihps:sync', self::RANGE)->assertSuccessful();
 
-        $this->assertDatabaseCount('market_prices', 18);
+        $this->assertDatabaseCount('market_prices', 12);
         foreach (array_keys(PriceCommodities::ALL) as $slug) {
             $this->assertDatabaseHas('market_prices', ['commodity' => $slug, 'price_per_kg' => 15500]);
         }
-        $this->assertDatabaseHas('price_sync_runs', ['inserted' => 18, 'status' => 'success', 'message' => null]);
+        $this->assertDatabaseHas('price_sync_runs', ['inserted' => 12, 'status' => 'success', 'message' => null]);
     }
 
     public function test_empty_report_is_recorded_as_failed(): void

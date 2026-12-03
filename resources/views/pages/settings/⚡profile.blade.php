@@ -113,6 +113,19 @@ new #[Title('Profile settings')] class extends Component {
             </div>
         </form>
 
-            <livewire:pages::settings.delete-user-form />
+        <section class="my-8 border-t border-line pt-6" aria-labelledby="google-account-heading">
+            <flux:heading id="google-account-heading">Akun Google</flux:heading>
+            @error('google')<p class="mt-3 text-sm text-danger" role="alert">{{ $message }}</p>@enderror
+            @if (session('status'))<p class="mt-3 text-sm" role="status">{{ session('status') }}</p>@endif
+            @if (auth()->user()->google_id)
+                <p class="mt-2 text-sm text-ink-muted">Akun sudah terhubung. Anda dapat masuk menggunakan Google.</p>
+            @elseif (\App\Http\Controllers\GoogleAuthController::available())
+                <p class="mt-2 mb-3 text-sm text-ink-muted">Hubungkan Google dengan alamat email yang sama. Anda akan diminta mengonfirmasi kata sandi.</p>
+                <flux:button :href="route('google.link')">Hubungkan akun Google</flux:button>
+            @else
+                <p class="mt-2 text-sm text-ink-muted">Login Google belum diaktifkan.</p>
+            @endif
+        </section>
+        <livewire:pages::settings.delete-user-form />
     </x-pages::settings.layout>
 </section>
