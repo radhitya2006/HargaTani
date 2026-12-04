@@ -97,6 +97,7 @@
             </flux:toast.group>
         @endpersist
 
+        <x-farm-chat-widget x-bind:inert="menuOpen && !wide" />
         @fluxScripts
     </body>
 </html>

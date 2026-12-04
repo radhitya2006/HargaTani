@@ -69,6 +69,7 @@
             </div>
         </footer>
     </div>
+    <x-farm-chat-widget x-bind:inert="navOpen && !wide" />
     @fluxScripts
 </body>
 </html>

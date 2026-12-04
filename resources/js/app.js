@@ -7,6 +7,7 @@ import './harvest-calculator.js';
 import './home-motion.js';
 import './news-impact.js';
 import './news-carousel.js';
+import './farm-chat.js';
 import { initializeFieldFlow } from './field-flow.js';
 
 const chart = document.querySelector('[data-market-chart]');

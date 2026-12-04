@@ -5,6 +5,7 @@ use App\Http\Controllers\CalculationHistoryController;
 use App\Http\Controllers\CalculatorAssistantController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FarmChatController;
 use App\Http\Controllers\FieldController;
 use App\Http\Controllers\FieldJournalController;
 use App\Http\Controllers\FieldLocationController;
@@ -22,6 +23,8 @@ use App\Http\Controllers\TeamMemberController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/tanya-ai', [FarmChatController::class, 'show'])->name('farm-chat.show');
+Route::post('/tanya-ai', [FarmChatController::class, 'ask'])->middleware('throttle:ai-assist')->name('farm-chat.ask');
 Route::get('/berita', [NewsController::class, 'index'])->name('news.index');
 Route::get('/berita/{article}', [NewsController::class, 'show'])->whereNumber('article')->name('news.show');
 Route::post('/berita/{article}/analisis', [NewsController::class, 'analyze'])->whereNumber('article')->middleware('throttle:ai-assist')->name('news.analyze');

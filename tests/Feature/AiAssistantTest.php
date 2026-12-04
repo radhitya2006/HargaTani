@@ -28,9 +28,10 @@ final class AiAssistantTest extends TestCase
         $this->seedPrices();
         $this->fakeSections(['change', 'range', 'average']);
         $this->get(route('prices.index'))->assertOk()->assertSee('data-market-chat')->assertSee('data-region="bali"', false);
-        $this->actingAs(User::factory()->create())->get(route('prices.index'))->assertOk()
+        $page = $this->actingAs(User::factory()->create())->get(route('prices.index'))->assertOk()
             ->assertSee('Ringkasan tren 14 hari terakhir')->assertSee('PIHPS Bank Indonesia')
-            ->assertSee('Naik Rp8.000/kg')->assertDontSee('Catatan AI Saya')->assertDontSee('textarea');
+            ->assertSee('Naik Rp8.000/kg')->assertDontSee('Catatan AI Saya')->assertSee('id="farm-chat-question"', false);
+        $this->assertSame(1, substr_count($page->getContent(), '<textarea'));
         $response = $this->postJson(route('ai.assist'), ['commodity' => 'bawang-merah'])
             ->assertOk()->assertJsonPath('reference.count', 2)->assertJsonPath('reference.start', '2026-11-11')
             ->assertJsonPath('reference.end', '2026-11-24')->assertJsonPath('reference.average', 36000)
