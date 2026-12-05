@@ -8,14 +8,17 @@ use App\Http\Requests\ProductRequest;
 use App\Models\Product;
 use App\Services\GeminiAssistant;
 use App\Support\BaliDistricts;
+use App\Support\FarmerSales;
 use App\Support\PriceCommodities;
 use App\Support\ProductPhoto;
+use App\Support\ProductReviews;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -45,6 +48,23 @@ final class ProductController extends Controller
             defaultDistrict: $request->user()?->district,
             defaultPickupLocation: $request->user()?->address,
         );
+    }
+
+    public function performance(Request $request, Product $product): Response
+    {
+        Gate::authorize('view', $product);
+        $data = $request->validate(['tab' => ['sometimes', 'required', 'in:sales,reviews']]);
+        $tab = $data['tab'] ?? 'sales';
+
+        return response()->view('products.performance', [
+            'product' => $product,
+            'tab' => $tab,
+            'sales' => $tab === 'sales' ? FarmerSales::forRequest($request->user()->id, $request, $product) : null,
+            'reviewStats' => $tab === 'reviews' ? ProductReviews::overview($product) : null,
+            'reviews' => $tab === 'reviews' ? ProductReviews::query($product)
+                ->latest('order_reviews.created_at')->orderByDesc('order_reviews.id')
+                ->paginate(3, ['order_reviews.*'], 'reviews_page')->withQueryString() : null,
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function generateDescription(Request $request, GeminiAssistant $assistant): JsonResponse

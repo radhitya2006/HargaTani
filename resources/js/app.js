@@ -8,6 +8,8 @@ import './home-motion.js';
 import './news-impact.js';
 import './news-carousel.js';
 import './farm-chat.js';
+import './farmer-sales.js';
+import './review-summary.js';
 import { initializeFieldFlow } from './field-flow.js';
 
 const chart = document.querySelector('[data-market-chart]');

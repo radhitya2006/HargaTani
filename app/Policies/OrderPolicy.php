@@ -38,6 +38,12 @@ final class OrderPolicy
         };
     }
 
+    public function review(User $user, Order $order): bool
+    {
+        return $this->create($user) && $order->buyer_id === $user->id
+            && $order->status === OrderStatus::Completed;
+    }
+
     public function viewContact(User $user, Order $order): bool
     {
         return $this->view($user, $order) && $order->status === OrderStatus::Accepted;

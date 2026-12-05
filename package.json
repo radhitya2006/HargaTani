@@ -5,7 +5,9 @@
     "scripts": {
         "build": "vp build",
         "dev": "vp dev",
-        "test:charts": "node --test tests/js/market-chart.test.mjs"
+        "test:charts": "node --test tests/js/market-chart.test.mjs",
+        "test:sales": "node --test tests/js/farmer-sales.test.mjs",
+        "test:reviews": "node --test tests/js/review-summary.test.mjs"
     },
     "dependencies": {
         "@fontsource-variable/plus-jakarta-sans": "^5.3.0",

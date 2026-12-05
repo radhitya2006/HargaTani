@@ -14,6 +14,8 @@
         <flux:button :href="route('orders.index')" wire:navigate>Pesanan Masuk</flux:button>
     </x-slot:actions>
 
+    <x-sales-report :sales="$sales" />
+
     <x-dashboard.metrics :metrics="$cards" aria-label="Jumlah produk saya" />
 
     @if (blank(auth()->user()->transaction_contact) || blank(auth()->user()->district))

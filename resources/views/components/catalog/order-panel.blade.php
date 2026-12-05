@@ -64,8 +64,9 @@
                 @endif
                 <p data-order-error role="alert" class="rounded-control bg-warning-soft p-3 text-sm text-warning" hidden></p>
 
+                <div class="product-order-amount">
                 <div>
-                    <label for="order-quantity" class="mb-2 block font-semibold">Jumlah pesanan (kg)</label>
+                    <label for="order-quantity" class="mb-2 block font-semibold">Jumlah (kg)</label>
                     <div class="product-order-quantity">
                         <button type="button" data-order-decrease aria-label="Kurangi jumlah" hidden>
                             <flux:icon.minus class="size-5" />
@@ -89,27 +90,22 @@
                     </output>
                 </div>
 
+                </div>
+
                 @if ($canOrder)
-                    <fieldset class="grid gap-2">
-                        <legend class="text-sm font-semibold">Metode penerimaan</legend>
-                        <div class="grid gap-2 sm:grid-cols-2">
-                            <label class="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-control border border-control-line bg-surface px-3 py-2.5 text-sm">
+                    <div class="product-order-receive">
+                    <fieldset class="product-order-fulfillment">
+                        <legend class="text-sm font-semibold">Penerimaan</legend>
+                        <div class="product-order-options">
+                            <label class="product-order-option">
                                 <input type="radio" name="fulfillment_method" value="{{ \App\Models\Order::FULFILLMENT_PICKUP }}"
-                                    class="mt-0.5 accent-[var(--forest)]"
                                     @checked($selectedFulfillment === \App\Models\Order::FULFILLMENT_PICKUP)>
-                                <span>
-                                    <strong class="block font-semibold">Ambil di lokasi</strong>
-                                    <span class="text-xs text-[var(--muted)]">{{ $product->district }}, Bali</span>
-                                </span>
+                                <span>Ambil di lokasi</span>
                             </label>
-                            <label class="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-control border border-control-line bg-surface px-3 py-2.5 text-sm">
+                            <label class="product-order-option">
                                 <input type="radio" name="fulfillment_method" value="{{ \App\Models\Order::FULFILLMENT_DELIVERY }}"
-                                    class="mt-0.5 accent-[var(--forest)]"
                                     @checked($selectedFulfillment === \App\Models\Order::FULFILLMENT_DELIVERY)>
-                                <span>
-                                    <strong class="block font-semibold">Minta diantar</strong>
-                                    <span class="text-xs text-[var(--muted)]">Ke alamat Anda di Bali</span>
-                                </span>
+                                <span>Minta diantar</span>
                             </label>
                         </div>
                         @error('fulfillment_method')
@@ -148,25 +144,28 @@
                         </div>
                     </div>
 
-                    <div class="grid gap-1">
-                        <label for="order-buyer-contact" class="text-sm font-semibold">Nomor WhatsApp / telepon Anda</label>
+                    <div class="product-order-contact grid gap-1">
+                        <label for="order-buyer-contact" class="text-sm font-semibold">WhatsApp / telepon</label>
                         <input id="order-buyer-contact" name="buyer_contact" type="text" maxlength="120"
                             value="{{ is_scalar($enteredContact) ? $enteredContact : '' }}"
                             placeholder="Contoh: 081234567890"
                             class="min-h-11 w-full rounded-control border border-control-line bg-surface px-3 text-sm"
                             @if (blank($buyer?->transaction_contact)) required @endif>
-                        <p class="text-xs text-[var(--muted)]">Hanya dibagikan ke petani setelah pesanan berstatus Diterima.</p>
+                        <p class="text-xs text-[var(--muted)]">Dibagikan ke petani setelah pesanan diterima.</p>
                         @error('buyer_contact')
                             <p class="text-sm text-danger">{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <details @if (filled(old('notes')) || $errors->has('notes')) open @endif>
-                        <summary class="w-fit cursor-pointer text-sm text-[var(--muted)]">Catatan untuk petani (opsional)</summary>
+                    </div>
+
+                    <details class="product-order-notes" @if (filled(old('notes')) || $errors->has('notes')) open @endif>
+                        <summary class="w-fit cursor-pointer text-sm text-[var(--muted)]">Catatan (opsional)</summary>
                         <flux:textarea name="notes" label="Catatan untuk petani" rows="3" maxlength="500" class="mt-3">{{ is_string(old('notes')) ? old('notes') : '' }}</flux:textarea>
                     </details>
                 @endif
 
+                <div class="product-order-footer">
                 <button type="submit" class="ht-button ht-primary product-order-submit">
                     <flux:icon.shopping-bag class="size-5 shrink-0" />
                     {{ $checkout ? 'Kirim pesanan' : 'Pesan hasil panen' }}
@@ -176,9 +175,10 @@
                     @if ($isGuest)
                         Masuk sebagai pembeli untuk melanjutkan.
                     @else
-                        Pembayaran dan pengambilan disepakati setelah petani menerima pesanan.
+                        Pembayaran disepakati setelah pesanan diterima.
                     @endif
                 </p>
+                </div>
             </form>
         @endif
     @endif

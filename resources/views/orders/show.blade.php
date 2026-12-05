@@ -58,6 +58,8 @@
             </dl>
         </x-ui.panel>
 
+        <x-orders.review :$order :is-farmer="$isFarmer" />
+
         @if ($canViewContact)
             <x-ui.panel>
                 <h2 class="text-lg font-semibold">{{ $order->isDelivery() ? 'Kontak dan alamat pengiriman' : 'Kontak dan pengambilan' }}</h2>

@@ -17,7 +17,9 @@ use App\Http\Controllers\MarketMonitoringController;
 use App\Http\Controllers\MarketPriceController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OrderReviewController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductReviewSummaryController;
 use App\Http\Controllers\SellingPriceCalculatorController;
 use App\Http\Controllers\TeamMemberController;
 use Illuminate\Support\Facades\Route;
@@ -71,11 +73,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('{slot}', [TeamMemberController::class, 'destroy'])->where('slot', '[1-4]')->name('destroy');
     });
     Route::get('petani/dashboard', [DashboardController::class, 'petani'])->middleware('role:petani')->name('petani.dashboard');
+    Route::get('petani/dashboard/ekspor', [DashboardController::class, 'salesExport'])
+        ->middleware('role:petani')->name('petani.sales.export');
+    Route::post('petani/dashboard/analisis-ai', [DashboardController::class, 'salesAssistant'])
+        ->middleware(['role:petani', 'throttle:ai-assist'])->name('petani.sales.assistant');
     Route::get('pembeli/dashboard', [DashboardController::class, 'pembeli'])->middleware('role:pembeli')->name('pembeli.dashboard');
 
     Route::middleware('role:pembeli')->group(function () {
         Route::get('hasil-panen/{product}/pesan', [OrderController::class, 'create'])->whereNumber('product')->name('orders.create');
         Route::post('hasil-panen/{product}/pesan', [OrderController::class, 'store'])->whereNumber('product')->name('orders.store');
+        Route::post('pesanan/{order}/ulasan', OrderReviewController::class)->whereNumber('order')->name('orders.review');
     });
 
     Route::prefix('pesanan')->name('orders.')->middleware('role:petani,pembeli')->group(function () {
@@ -92,6 +99,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('ai-description');
         Route::post('/', [ProductController::class, 'store'])->name('store');
         Route::get('{product}/edit', [ProductController::class, 'edit'])->name('edit');
+        Route::get('{product}/performa', [ProductController::class, 'performance'])->whereNumber('product')->name('performance');
+        Route::post('{product}/performa/ulasan-ai', ProductReviewSummaryController::class)
+            ->whereNumber('product')->middleware('throttle:ai-assist')->name('reviews.summary');
+        Route::get('{product}/performa/ekspor', [DashboardController::class, 'salesExport'])->whereNumber('product')->name('performance.export');
+        Route::post('{product}/performa/analisis-ai', [DashboardController::class, 'salesAssistant'])
+            ->whereNumber('product')->middleware('throttle:ai-assist')->name('performance.assistant');
         Route::patch('{product}', [ProductController::class, 'update'])->name('update');
         Route::patch('{product}/status', [ProductController::class, 'updateStatus'])->name('status');
         Route::get('{product}/foto', [ProductController::class, 'photo'])->name('photo');

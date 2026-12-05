@@ -123,8 +123,15 @@ final class SyncPihpsPrices extends Command
                 default => $e->getMessage(),
             };
             $this->error($message);
+            if ($e instanceof ConnectionException) {
+                if ($this->getOutput()->isVerbose()) {
+                    $this->line('Detail koneksi: '.$e->getMessage());
+                } else {
+                    $this->warn('Jalankan ulang dengan -v untuk melihat penyebab koneksi gagal.');
+                }
+            }
             if (! $dryRun) {
-                Log::error($message, ['run_id' => $runId]);
+                Log::error($message, ['run_id' => $runId, 'detail' => $e instanceof ConnectionException ? $e->getMessage() : null]);
                 if ($runId !== null) {
                     try {
                         DB::table('price_sync_runs')->where('id', $runId)->update([

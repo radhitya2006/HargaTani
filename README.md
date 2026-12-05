@@ -1,5 +1,21 @@
 # HargaTani
 
+Koneksi HTTPS Laravel dapat memakai CA bundle tepercaya melalui `HTTP_CA_BUNDLE` di `.env` (path absolut berkas PEM). Jika kosong, aplikasi memakai pengaturan verifikasi bawaan. Konfigurasi ini berlaku untuk PIHPS, berita, Gemini, dan layanan lain yang memakai HTTP client Laravel; verifikasi TLS tetap diaktifkan. CA bundle lokal tidak ikut disimpan di Git.
+
+## Data demo lokal
+
+Setelah MySQL aktif dan kredensial `ADMIN_*`, `PETANI_*`, serta `PEMBELI_*` di `.env` terisi:
+
+```powershell
+php artisan config:clear
+php artisan migrate
+php artisan db:seed --class=LocalDemoSeeder
+```
+
+Seeder hanya berjalan pada `APP_ENV=local`: 12 produk dari dua petani, 36 pesanan dengan seluruh status dan riwayat, dua lahan dengan observasi sintetis, jurnal, tindakan, contoh rekomendasi non-AI, serta tiga riwayat kalkulator. Data diberi penanda `[DEMO]`; foto menggunakan ilustrasi aplikasi. Akun utama mengikuti `.env`. Menjalankan ulang tidak menimpa data atau password yang sudah ada. Jangan menjalankan `migrate:fresh` untuk memasang data demo.
+
+Harga, berita, cuaca nyata dan jawaban Gemini tidak dipalsukan. Isi data sumber asli dengan `php artisan pihps:sync` dan `php artisan news:sync` saat internet tersedia. Untuk perbandingan wilayah, jalankan juga `php artisan pihps:sync --daerah=tabanan`, `--daerah=badung`, `--daerah=denpasar`, dan `--daerah=singaraja`. Cuaca dapat diperbarui dari detail lahan. Jawaban AI tetap memerlukan API key. Seeder melengkapi pesanan selesai dengan ulasan berlabel [DEMO]. Jawaban Gemini tetap dibuat hanya saat diminta pengguna.
+
 Fondasi proyek UAS HargaTani berdasarkan langkah 2 pada [PRD](PRD.md). Menggunakan Laravel 13, Livewire 4, Blade, Tailwind CSS, dan MySQL dalam satu aplikasi.
 
 ## Status implementasi
@@ -11,6 +27,8 @@ Fondasi proyek UAS HargaTani berdasarkan langkah 2 pada [PRD](PRD.md). Menggunak
 - Kalkulator usaha tani mendukung rincian biaya, susut, rendemen gabah, markup, harga jual pilihan, titik impas, serta simulasi perubahan harga/biaya/hasil. Favorit dan riwayat akun mendukung penyimpanan serta ekspor CSV.
 - AI Gemini mengikuti konteks harga, menjelaskan hasil hitung, menyusun skenario, dan mengusulkan isian yang diperiksa pengguna. Panduan fitur dan batasannya ada di [pemantauan dan kalkulator](docs/monitoring-calculator.md).
 - Pembeli dapat memesan satu produk dari etalase dan melacaknya di **Pesanan Saya**. Petani menangani pesanan di **Pesanan Masuk**. Stok dialokasikan saat pesanan diterima.
+- Pembeli dapat memberi satu rating dan ulasan untuk setiap pesanan selesai melalui **Pesanan Saya**. Ulasan juga tampil di **Detail Hasil Panen** tanpa identitas pembeli atau tautan pesanan. Lihat [panduan ulasan terverifikasi](docs/order-reviews.md).
+- Petani melihat rating dan ulasan per produk melalui **Lihat Performa → Ulasan pembeli**, serta meminta rangkuman Gemini dengan bukti pesanan. `php artisan db:seed --class=LocalReviewSeeder` melengkapi pesanan demo selesai dengan ulasan `[DEMO]` yang beragam. Contoh bawaan dapat diperbarui; ulasan manual tetap utuh.
 - Session, cache, dan queue menggunakan database. Email lokal ditulis ke log; verifikasi email, 2FA, dan passkeys belum diaktifkan.
 - Git sudah diinisialisasi sebelum pengerjaan ini. Tidak ada commit atau push otomatis.
 

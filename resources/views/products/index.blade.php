@@ -39,8 +39,12 @@
                                     </div>
                                 </dl>
 
-                                <flux:button class="mt-auto w-fit" :href="route('petani.products.edit', $product)"
-                                    :aria-label="'Kelola '.$product->name" wire:navigate>Kelola produk</flux:button>
+                                <div class="mt-auto flex flex-wrap gap-2">
+                                    <flux:button variant="primary" :href="route('petani.products.performance', $product)"
+                                        :aria-label="'Lihat performa '.$product->name" wire:navigate>Lihat Performa</flux:button>
+                                    <flux:button :href="route('petani.products.edit', $product)"
+                                        :aria-label="'Kelola '.$product->name" wire:navigate>Kelola produk</flux:button>
+                                </div>
                             </div>
                         </article>
                     </li>

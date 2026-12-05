@@ -97,7 +97,7 @@ final class Sentinel2CogReader
                 if ($tOffset <= 0 || $tLength <= 0 || count($tileCache) >= 4) {
                     $tileCache[$idx] = null;
                 } else {
-                    $tileCache[$idx] = $this->decodeTile($url, $tOffset, $tLength, $tileW, $tileH, $compression, $predictor);
+                    $tileCache[$idx] = $this->decodeTile($url, $tOffset, $tLength, $tileW, $tileH, $compression);
                 }
             }
 
@@ -108,7 +108,14 @@ final class Sentinel2CogReader
 
             $localX = $col % $tileW;
             $localY = $row % $tileH;
-            $dn = $pixels[$localY * $tileW + $localX] ?? $nodata;
+            // Keep tiles as compact uint16 bytes; expanding a whole tile into PHP arrays
+            // uses far more memory than the raster itself. Decode only each sampled pixel.
+            if ($predictor === 2) {
+                $row = unpack('v*', substr($pixels, $localY * $tileW * 2, ($localX + 1) * 2));
+                $dn = is_array($row) ? array_sum($row) & 0xFFFF : $nodata;
+            } else {
+                $dn = unpack('v', substr($pixels, ($localY * $tileW + $localX) * 2, 2))[1] ?? $nodata;
+            }
             if ($dn !== $nodata && $dn > 0) {
                 $reflectance = max(0.0, min(1.0, $dn * $scale + $offset));
                 $sum += $reflectance;
@@ -264,7 +271,6 @@ final class Sentinel2CogReader
         return is_array($values) ? array_values(array_map('intval', $values)) : null;
     }
 
-    /** @return list<int>|null */
     private function decodeTile(
         string $url,
         int $offset,
@@ -272,8 +278,7 @@ final class Sentinel2CogReader
         int $tileW,
         int $tileH,
         int $compression,
-        int $predictor,
-    ): ?array {
+    ): ?string {
         $compressed = $this->fetchRange($url, $offset, $offset + $length - 1);
         if ($compressed === null) {
             return null;
@@ -284,22 +289,7 @@ final class Sentinel2CogReader
             return null;
         }
 
-        $unpacked = unpack('v*', substr($raw, 0, $tileW * $tileH * 2));
-        if (! is_array($unpacked)) {
-            return null;
-        }
-
-        $pixels = array_values(array_map('intval', $unpacked));
-        if ($predictor === 2) {
-            for ($ry = 0; $ry < $tileH; $ry++) {
-                $base = $ry * $tileW;
-                for ($rx = 1; $rx < $tileW; $rx++) {
-                    $pixels[$base + $rx] = ($pixels[$base + $rx] + $pixels[$base + $rx - 1]) & 0xFFFF;
-                }
-            }
-        }
-
-        return array_values($pixels);
+        return substr($raw, 0, $tileW * $tileH * 2);
     }
 
     private function fetchRange(string $url, int $start, int $end): ?string

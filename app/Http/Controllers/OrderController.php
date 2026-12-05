@@ -48,7 +48,7 @@ final class OrderController extends Controller
             $filteredOrders->where('status', $status);
         }
 
-        $orders = $filteredOrders->with(['product:id,name', 'farmer:id,name'])->latest('id')->paginate(12)->appends($statusQuery);
+        $orders = $filteredOrders->with(['product:id,name', 'farmer:id,name', 'review'])->latest('id')->paginate(12)->appends($statusQuery);
         $publicPhotoIds = $orders->isEmpty() ? [] : Product::query()->published()
             ->whereKey($orders->getCollection()->pluck('product_id')->all())->pluck('id')->all();
 
@@ -121,6 +121,7 @@ final class OrderController extends Controller
         $relation = $isFarmer ? 'buyer' : 'farmer';
         $canViewContact = Gate::allows('viewContact', $order);
         $order->load([
+            'review',
             'product:id,name,pickup_location,district,stock_kg',
             $relation.':id,name'.($canViewContact ? ',transaction_contact' : ''),
             'statusChanges' => fn ($history) => $history->with('actor:id,name')->orderBy('id'),

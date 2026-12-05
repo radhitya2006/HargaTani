@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 /**
  * @property int|null $farmer_id
@@ -52,6 +53,12 @@ final class Product extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    /** @return HasManyThrough<OrderReview, Order, $this> */
+    public function reviews(): HasManyThrough
+    {
+        return $this->hasManyThrough(OrderReview::class, Order::class);
     }
 
     /** @param Builder<self> $query */

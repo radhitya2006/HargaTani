@@ -26,9 +26,14 @@
 
 .product-detail-grid {
     display: grid;
-    grid-template-areas: "photo" "purchase" "description";
+    grid-template-areas: "photo" "description" "purchase" "reviews";
     align-items: start;
     gap: 1rem;
+}
+
+.product-detail-reviews {
+    grid-area: reviews;
+    min-inline-size: 0;
 }
 
 .product-detail-photo {
@@ -44,20 +49,32 @@
     grid-area: purchase;
     min-inline-size: 0;
     overflow-wrap: anywhere;
+    padding: clamp(1rem, 2vw, 1.5rem);
 }
 
-.product-detail-badge {
-    display: inline-block;
-    border-radius: .55rem;
-    padding: .35rem .65rem;
-    background: var(--color-warning-soft);
-    color: var(--color-warning);
-    font-size: .8rem;
-    font-weight: 650;
+.product-detail-purchase > .product-order-panel {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+}
+
+.product-detail-order-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    margin-block-end: .5rem;
+}
+
+.product-detail-order-heading .product-detail-price {
+    margin: 0;
+    font-size: 1.75rem;
 }
 
 .product-detail-title {
-    margin-block-start: .75rem;
+    margin-block-start: 0;
     font-size: clamp(1.6rem, 2.5vw, 2.15rem);
     font-weight: 750;
     letter-spacing: -.045em;
@@ -111,6 +128,73 @@
     margin-block-start: .75rem;
 }
 
+.product-order-amount {
+    display: grid;
+    gap: 1rem;
+    padding-block-end: 1rem;
+    border-block-end: 1px solid var(--color-line);
+}
+
+.product-order-footer {
+    display: grid;
+    gap: .75rem;
+    border-block-start: 1px solid var(--color-line);
+    padding-block-start: 1rem;
+}
+
+.product-order-receive {
+    display: grid;
+    align-items: start;
+    gap: 1rem;
+}
+
+.product-order-fulfillment {
+    min-inline-size: 0;
+}
+
+.product-order-fulfillment legend {
+    margin-block-end: .5rem;
+}
+
+.product-order-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+}
+
+.product-order-option {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    min-block-size: 2.75rem;
+    padding: .625rem .75rem;
+    border: 1px solid var(--color-control-line);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.product-order-option input[type="radio"] {
+    flex: 0 0 1rem;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin: 0;
+    accent-color: var(--color-primary);
+}
+
+.product-order-option:has(input:checked) {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+}
+
+.product-order-option:has(input:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
 .product-order-quantity {
     display: flex;
     gap: .6rem;
@@ -158,8 +242,6 @@
     align-items: center;
     justify-content: space-between;
     gap: .25rem 1rem;
-    border-block-start: 1px solid var(--color-line);
-    padding-block-start: .75rem;
     color: var(--muted);
 }
 
@@ -197,9 +279,51 @@
     }
 
     .product-detail-grid {
-        grid-template-areas: "photo purchase" "description purchase";
-        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-        grid-template-rows: auto 1fr;
-        column-gap: 1.5rem;
+        grid-template-areas: "photo description" "purchase purchase" "reviews reviews";
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 1.25rem;
     }
+
+    .product-detail-photo {
+        block-size: 100%;
+        max-block-size: 30rem;
+        object-fit: contain;
+    }
+}
+
+@media (min-width: 40rem) {
+    .product-order-receive {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+
+    .product-order-receive > [data-delivery-fields] {
+        grid-column: 1 / -1;
+        order: 1;
+    }
+
+    .product-order-amount {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: end;
+        gap: 1.25rem;
+    }
+
+    .product-order-total {
+        min-block-size: 2.75rem;
+    }
+
+    .product-order-footer {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+    }
+
+    .product-order-footer .product-order-note {
+        grid-row: 1;
+        grid-column: 1;
+        margin: 0;
+        text-align: start;
+    }
+
+    .product-order-submit { grid-column: 2; min-inline-size: 15rem; }
 }

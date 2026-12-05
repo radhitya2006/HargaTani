@@ -1,6 +1,7 @@
 @props(['order', 'hasPhoto'])
+@use('App\Enums\OrderStatus')
 
-<a href="{{ route('orders.show', $order) }}" class="block rounded-panel border border-line bg-surface p-4 transition-colors hover:border-primary sm:p-5" wire:navigate>
+<a href="{{ route('orders.show', $order).($order->status === OrderStatus::Completed ? '#ulasan' : '') }}" class="block rounded-panel border border-line bg-surface p-4 transition-colors hover:border-primary sm:p-5" wire:navigate>
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
         <p class="text-xs text-ink-muted">
             Pesanan #{{ $order->id }}
@@ -32,7 +33,15 @@
         <div class="col-span-2 flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line pt-3 sm:col-span-1 sm:block sm:border-0 sm:pt-0 sm:text-end">
             <p class="font-bold text-primary tabular-nums">{{ $order->formattedTotal() }}</p>
             <span class="inline-flex items-center gap-1 text-xs text-ink-muted sm:mt-1">
-                Lihat detail <flux:icon.arrow-right class="size-3" aria-hidden="true" />
+                @if ($order->status === OrderStatus::Completed)
+                    @if ($order->review)
+                        <flux:icon.star variant="solid" class="size-3 text-primary" aria-hidden="true" /> {{ $order->review->rating }}/5 · Sudah diulas
+                    @else
+                        Beri ulasan <flux:icon.arrow-right class="size-3" aria-hidden="true" />
+                    @endif
+                @else
+                    Lihat detail <flux:icon.arrow-right class="size-3" aria-hidden="true" />
+                @endif
             </span>
         </div>
     </div>

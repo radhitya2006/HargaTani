@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -34,6 +35,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $caBundle = config('services.http.ca_bundle');
+        if (is_string($caBundle) && $caBundle !== '') {
+            Http::globalOptions(['verify' => $caBundle]);
+        }
         Gate::policy(User::class, UserPolicy::class);
         Gate::define('use-selling-price-calculator', fn (?User $user): bool => $user?->role !== Role::Pembeli);
         RateLimiter::for('ai-assist', function (Request $request): Limit {

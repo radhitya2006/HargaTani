@@ -11,6 +11,7 @@ use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 final class FieldMonitoringTest extends TestCase
@@ -270,10 +271,17 @@ final class FieldMonitoringTest extends TestCase
         $this->assertTrue(FieldRecommendation::query()->where('field_id', $field->id)->exists());
     }
 
-    public function test_stac_cog_automatically_extracts_sentinel2_bands_without_manual_input(): void
+    /** @return array<string, array{int, int}> */
+    public static function cogEncodings(): array
     {
-        $b04Tiff = $this->buildSingleTileCog(dnValue: 2100); // 2100 * 0.0001 - 0.1 = 0.1100
-        $b08Tiff = $this->buildSingleTileCog(dnValue: 5200); // 5200 * 0.0001 - 0.1 = 0.4200
+        return ['raw' => [1, 1], 'deflate' => [8, 1], 'raw horizontal predictor' => [1, 2], 'deflate horizontal predictor' => [8, 2]];
+    }
+
+    #[DataProvider('cogEncodings')]
+    public function test_stac_cog_automatically_extracts_sentinel2_bands_without_manual_input(int $compression, int $predictor): void
+    {
+        $b04Tiff = $this->buildSingleTileCog(2100, $compression, $predictor); // 2100 * 0.0001 - 0.1 = 0.1100
+        $b08Tiff = $this->buildSingleTileCog(5200, $compression, $predictor); // 5200 * 0.0001 - 0.1 = 0.4200
 
         Http::fake([
             'api.bmkg.go.id/*' => Http::response($this->bmkgPayload('Cerah', 28, 75, 0)),
@@ -321,7 +329,7 @@ final class FieldMonitoringTest extends TestCase
         $this->assertSame('0.5849', $obs->ndvi);
     }
 
-    private function buildSingleTileCog(int $dnValue): string
+    private function buildSingleTileCog(int $dnValue, int $compression, int $predictor): string
     {
         $width = 10980;
         $height = 10980;
@@ -330,9 +338,10 @@ final class FieldMonitoringTest extends TestCase
         $tilesAcross = (int) ceil($width / $tileW); // 11
         $tileCount = $tilesAcross * (int) ceil($height / $tileH); // 121
 
-        // 1024x1024 constant uint16 tile compressed with zlib (Compression=8, Predictor=1)
-        $rawTile = str_repeat(pack('v', $dnValue), $tileW * $tileH);
-        $compressedTile = gzcompress($rawTile);
+        // Constant uint16 tile; horizontal differences restart at each row.
+        $row = $predictor === 2 ? pack('v', $dnValue).str_repeat(pack('v', 0), $tileW - 1) : str_repeat(pack('v', $dnValue), $tileW);
+        $rawTile = str_repeat($row, $tileH);
+        $compressedTile = $compression === 8 ? gzcompress($rawTile) : $rawTile;
 
         // Header (8) + IFD (2 + 10*12 + 4 = 126) + offsets array + counts array
         $ifdOffset = 8;
@@ -344,8 +353,8 @@ final class FieldMonitoringTest extends TestCase
             [256, 4, 1, $width],
             [257, 4, 1, $height],
             [258, 3, 1, 16],
-            [259, 3, 1, 8],
-            [317, 3, 1, 1],
+            [259, 3, 1, $compression],
+            [317, 3, 1, $predictor],
             [322, 4, 1, $tileW],
             [323, 4, 1, $tileH],
             [324, 4, $tileCount, $offsetsPos],

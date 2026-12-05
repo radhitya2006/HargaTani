@@ -1,3 +1,72 @@
+/* Sales dashboard uses the existing workspace colors and type. */
+.sales-dashboard { display: grid; gap: 1.25rem; min-width: 0; }
+.sales-dashboard [hidden] { display: none !important; }
+.sales-panel { min-width: 0; padding: 1.25rem; border: 1px solid var(--color-line); border-radius: .875rem; background: var(--color-surface); }
+.sales-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.sales-period-controls, .sales-custom-dates { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.sales-period label { display: block; margin-bottom: .4rem; font-size: .8rem; font-weight: 600; }
+.sales-period :is(input, select) { min-height: 44px; max-width: 100%; padding: .5rem .75rem; border: 1px solid var(--color-control-line); border-radius: .5rem; background: var(--color-background); font-size: .875rem; }
+.sales-period select { min-width: 12rem; }
+.sales-date-note { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: .9rem; color: var(--color-ink-muted); font-size: .75rem; line-height: 1.6; }
+.sales-date-note strong { color: var(--color-ink); font-weight: 500; }
+.sales-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.sales-stat h3 { color: var(--color-ink-muted); font-size: .8rem; }
+.sales-stat > p { margin-block: .65rem .35rem; overflow-wrap: anywhere; font-size: clamp(1.25rem, 2vw, 1.65rem); font-weight: 650; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.sales-stat small, .sales-caption { color: var(--color-ink-muted); font-size: .75rem; line-height: 1.6; }
+.sales-caption { margin-top: .4rem; }
+.sales-caption:empty { display: none; }
+.sales-trend-note { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; color: var(--color-ink-muted); font-size: .8rem; }
+.sales-change { white-space: nowrap; font-size: .75rem; font-weight: 600; }
+.sales-change-down { color: #a94c38; }
+.dark .sales-change-down { color: #f5a18a; }
+.sales-change-up { color: var(--color-primary); }
+.sales-tabs { display: flex; gap: .25rem; padding: .25rem; border: 1px solid var(--color-line); border-radius: .65rem; background: var(--color-background); }
+.sales-tabs button { min-height: 40px; padding: .45rem .85rem; border-radius: .4rem; font-size: .8rem; color: var(--color-ink-muted); cursor: pointer; }
+.sales-tabs button[aria-selected="true"] { color: var(--color-ink); background: var(--color-surface); box-shadow: 0 1px 3px #00000012; font-weight: 600; }
+.sales-tabs button:disabled { opacity: .45; cursor: default; }
+.sales-dashboard [data-sales-chart-wrap] { position: relative; height: 21rem; margin-top: 1.25rem; }
+.sales-daily-scroll { height: 20rem; overflow: auto; margin-top: 1rem; scrollbar-width: thin; }
+.sales-table { width: 100%; text-align: left; border-collapse: collapse; }
+.sales-table :is(th, td) { padding: .8rem .6rem; border-bottom: 1px solid var(--color-line); font-size: .8rem; }
+.sales-table thead th { position: sticky; top: 0; z-index: 1; white-space: nowrap; background: var(--color-surface); }
+.sales-table td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sales-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .5rem; font-size: .75rem; color: var(--color-ink-muted); }
+.sales-pagination > div { display: flex; gap: .4rem; }
+.sales-pagination button { min-height: 40px; padding: .4rem .65rem; border: 1px solid var(--color-line); border-radius: .5rem; cursor: pointer; }
+.sales-pagination button:disabled { opacity: .4; cursor: default; }
+.sales-analysis-grid { display: grid; gap: 1.25rem; min-width: 0; }
+.sales-analysis-grid.sales-analysis-grid-single { grid-template-columns: minmax(0, 1fr); }
+.sales-products-scroll { overflow-x: auto; margin-top: .5rem; }
+.sales-products-table { min-width: 340px; }
+.sales-products-table tbody th { width: 48%; color: var(--color-ink); font-weight: 500; }
+.sales-products-table tbody th a { display: block; line-height: 1.5; text-decoration: underline; text-underline-offset: 3px; }
+.sales-products-table small { display: block; margin-top: .3rem; color: var(--color-ink-muted); font-size: .7rem; font-weight: 400; }
+.sales-products-table td strong { font-weight: 600; }
+.sales-share { height: 4px; max-width: 6rem; margin-top: .5rem; overflow: hidden; border-radius: 4px; background: var(--color-primary-soft); }
+.sales-share span { display: block; height: 100%; border-radius: inherit; background: var(--color-primary); }
+.sales-empty { padding-block: 1.5rem; color: var(--color-ink-muted); font-size: .875rem; }
+.sales-assistant { display: flex; flex-direction: column; }
+.sales-reset { min-height: 36px; font-size: .75rem; color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sales-reset:disabled { opacity: .4; cursor: default; }
+.sales-ai-output { min-height: 10rem; max-height: 24rem; overflow-y: auto; overflow-wrap: anywhere; margin-block: 1rem; padding: 1rem; border: 1px solid var(--color-line); border-radius: .65rem; background: var(--color-background); scrollbar-width: thin; }
+.sales-ai-turn + .sales-ai-turn { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--color-line); }
+.sales-ai-placeholder { padding-block: 2rem; color: var(--color-ink-muted); font-size: .8rem; text-align: center; }
+.sales-ai-question { margin-bottom: .85rem; padding-bottom: .85rem; border-bottom: 1px solid var(--color-line); color: var(--color-ink-muted); font-size: .75rem; }
+.sales-ai-answer { white-space: pre-line; font-size: .875rem; line-height: 1.8; }
+.sales-evidence { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-top: 1rem; }
+.sales-evidence > div { padding: .7rem; border-radius: .5rem; background: var(--color-surface); }
+.sales-evidence dt { color: var(--color-ink-muted); font-size: .7rem; line-height: 1.5; }
+.sales-evidence dd { margin-top: .25rem; font-size: .8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sales-evidence small { display: block; margin-top: .25rem; font-size: .65rem; font-weight: 400; color: var(--color-ink-muted); }
+.sales-prompts { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; }
+.sales-prompts button { min-height: 38px; padding: .4rem .65rem; border: 1px solid var(--color-line); border-radius: .5rem; font-size: .75rem; cursor: pointer; }
+.sales-prompts button:hover:not(:disabled), .sales-pagination button:hover:not(:disabled) { background: var(--color-primary-soft); }
+.sales-prompts button:disabled { opacity: .45; cursor: default; }
+.sales-ai-form { display: flex; align-items: end; gap: .5rem; margin-top: .75rem; }
+.sales-ai-form textarea { min-width: 0; width: 100%; max-height: 9rem; padding: .75rem; border: 1px solid var(--color-control-line); border-radius: .5rem; background: var(--color-background); font-size: 1rem; line-height: 1.5; resize: vertical; }
+@media (min-width: 1200px) { .sales-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sales-analysis-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) { .sales-panel { padding: 1rem; } .sales-period select { min-width: 0; width: 100%; } .sales-period-controls > div:first-child { flex: 1; } .sales-custom-dates { width: 100%; order: 3; } .sales-custom-dates > div { flex: 1; min-width: 0; } .sales-custom-dates input { width: 100%; } .sales-date-note { flex-direction: column; } .sales-stat { padding: .9rem; } .sales-stat small { font-size: .65rem; } .sales-ai-form { align-items: stretch; } }
+
 /* Task surfaces share the new identity, with quiet, dependable working density. */
 @font-face {
     font-family: 'Bricolage Grotesque';

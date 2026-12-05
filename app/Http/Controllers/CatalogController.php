@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Support\BaliDistricts;
 use App\Support\PriceCommodities;
 use App\Support\ProductPhoto;
+use App\Support\ProductReviews;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -51,7 +52,13 @@ final class CatalogController extends Controller
     {
         $listing = Product::query()->published()->with('farmer:id,name,district')->whereKey($product)->firstOrFail();
 
-        return view('catalog.show', ['product' => $listing]);
+        return view('catalog.show', [
+            'product' => $listing,
+            'reviewStats' => ProductReviews::overview($listing),
+            'reviews' => ProductReviews::query($listing)->latest('order_reviews.created_at')->orderByDesc('order_reviews.id')
+                ->paginate(3, ['order_reviews.id', 'order_reviews.rating', 'order_reviews.comment', 'order_reviews.created_at'], 'reviews_page')
+                ->fragment('ulasan-pembeli'),
+        ]);
     }
 
     public function photo(string $product): StreamedResponse
