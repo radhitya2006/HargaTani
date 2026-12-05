@@ -1,0 +1,27 @@
+@use('App\Support\NewsTopics')
+<x-layouts::browse :title="$article->title">
+    <div class="ht-wrap news-page news-detail">
+        <a class="news-read news-back" href="{{ route('news.index') }}"><flux:icon.arrow-left class="size-4" /> Semua berita pertanian</a>
+        <header class="news-article-heading"><div class="news-meta"><span>{{ $source['name'] }}</span><span>{{ NewsTopics::CATEGORIES[$article->category] }}</span></div><h1>{{ $article->title }}</h1><p><time datetime="{{ $article->published_at->toIso8601String() }}">{{ $article->published_at->timezone('Asia/Makassar')->translatedFormat('j F Y, H:i') }} WITA</time> · Waktu terbit dari penerbit</p></header>
+        @if($article->published_at->isBefore(now()->subDays(7)))<p class="news-notice">Berita ini lebih dari tujuh hari. Periksa tanggal kejadian sebelum menggunakannya sebagai konteks harga.</p>@endif
+        <div class="news-detail-layout"><div class="min-w-0">
+            <figure class="news-article-photo"><img src="{{ $article->image_url ?: $article->fallbackImage() }}" data-fallback="{{ $article->fallbackImage() }}" alt="" width="1100" height="700" referrerpolicy="no-referrer" onerror="if (this.src !== this.dataset.fallback) { this.src = this.dataset.fallback; this.closest('figure').querySelector('figcaption').textContent = 'Ilustrasi pertanian · bukan foto peristiwa.' }"><figcaption>{{ $article->image_url ? 'Foto dari '.$source['name'].'.' : 'Ilustrasi pertanian · bukan foto peristiwa.' }}</figcaption></figure>
+            <section class="news-source-excerpt"><h2>Cuplikan dari sumber</h2><p>{{ $article->excerpt !== '' ? $article->excerpt : 'Penerbit hanya menyediakan judul pada feed ini. Buka artikel asli untuk membaca konteks lengkap.' }}</p><p class="news-excerpt-note">Ini cuplikan RSS, bukan artikel lengkap. Fakta dan konteks selengkapnya tersedia pada penerbit.</p><a class="ht-button" href="{{ $article->url }}" target="_blank" rel="noopener noreferrer">Baca artikel di {{ $source['name'] }} <flux:icon.arrow-up-right class="size-4" /></a></section>
+            <section id="analisis" class="news-impact" aria-labelledby="news-impact-title" data-news-impact>
+                <header class="news-impact-heading"><flux:icon.sparkles class="size-6" /><div><h2 id="news-impact-title">Pahami kemungkinan dampaknya</h2><p>Hubungkan kabar ini dengan pasokan, biaya, distribusi, dan acuan harga.</p></div></header>
+                @if(session('news_error'))<p class="news-notice" role="alert">{{ session('news_error') }}</p>@endif
+                <div data-news-result>@if($analysis)@include('news.analysis')@else<p class="news-analysis-placeholder">{{ $article->analysis ? 'Berita atau acuan harga telah berubah, atau analisis sebelumnya sudah lebih dari sehari. Perbarui penjelasan sebelum menggunakannya.' : 'Minta AI menjelaskan kemungkinan kaitan berita ini dengan harga. Hasilnya akan disimpan agar dapat dibaca kembali.' }}</p>@endif</div>
+                <form action="{{ route('news.analyze', $article) }}" method="POST" data-news-analysis-form>@csrf<button type="submit" class="ht-button ht-primary" @disabled(!$aiAvailable)><flux:icon.sparkles class="size-4" /><span data-news-button-text>{{ $analysis ? 'Periksa pembaruan analisis' : 'Jelaskan dampaknya' }}</span></button></form>
+                <p data-news-status role="status" aria-live="polite" class="news-ai-status">{{ $aiAvailable ? 'Angka harga berasal dari PIHPS. AI tidak membuat angka prediksi.' : 'AI belum dikonfigurasi. Berita dan acuan harga tetap tersedia.' }}</p>
+            </section>
+        </div><aside class="news-price-context" aria-labelledby="news-price-context-title"><h2 id="news-price-context-title">Acuan harga terkait</h2><p>Harga eceran Bali · PIHPS Bank Indonesia · per kilogram. Berbeda dari harga di kebun atau harga kontrak komoditas.</p>
+                @forelse($context['retail_price_reference'] as $price)
+                    <article><h3>{{ $price['name'] }}</h3>@if($price['price'] !== null)<p class="news-reference-price">Rp{{ number_format($price['price'], 0, ',', '.') }}<small>/kg</small></p><p>Pengamatan {{ \Carbon\CarbonImmutable::parse($price['observed_on'])->locale('id')->translatedFormat('j F Y') }}</p>@if($price['is_stale'])<p class="news-warning">Acuan lebih dari tujuh hari.</p>@endif @else<p>Belum ada pengamatan harga untuk varian ini.</p>@endif<a class="news-read" href="{{ route('prices.index', ['komoditas' => $price['code']]) }}">Lihat riwayat harga <flux:icon.arrow-up-right class="size-4" /></a></article>
+                @empty
+                    <p class="news-no-price">Komoditas dalam berita ini belum memiliki acuan yang sesuai pada pantauan HargaTani. Harga beras, cabai, atau bawang tidak digunakan sebagai penggantinya.</p><a class="news-read" href="{{ route('market.monitor') }}">Buka pantauan harga <flux:icon.arrow-up-right class="size-4" /></a>
+                @endforelse
+                @if($article->commodities)<div class="news-topic-links"><h3>Jelajahi kabar sejenis</h3>@foreach($article->commodities as $commodity)<a href="{{ route('news.index', ['komoditas' => $commodity]) }}">{{ NewsTopics::COMMODITIES[$commodity] }}</a>@endforeach</div>@endif
+        </aside></div>
+        @if($related->isNotEmpty())<section class="news-related"><h2>Baca konteks lainnya</h2><div>@foreach($related as $relatedArticle)<x-news.story :article="$relatedArticle" />@endforeach</div></section>@endif
+    </div>
+</x-layouts::browse>

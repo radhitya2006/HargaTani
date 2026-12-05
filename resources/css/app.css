@@ -3,6 +3,16 @@
 @import '../../vendor/livewire/flux/dist/flux.css';
 @import './landing.css';
 @import './auth.css';
+@import './market.css';
+@import './product-detail.css';
+@import './workspace.css';
+@import './home.css';
+@import './home-motion.css';
+@import './home-team.css';
+@import './news.css';
+@import './farm-chat.css';
+@import './monitor.css';
+@import './field-work.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -10,6 +20,31 @@
 @source '../../vendor/livewire/flux/stubs/**/*.blade.php';
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+@utility dashboard-card-hover {
+    @media (hover: hover) {
+        &:hover {
+            @apply border-primary shadow-md;
+        }
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        transition: border-color 160ms ease-out, box-shadow 160ms ease-out, translate 160ms ease-out;
+
+        &:hover {
+            translate: 0 -0.25rem;
+        }
+    }
+}
+
+@theme inline {
+    --animate-float: float var(--hero-float-duration) ease-in-out var(--hero-float-delay) infinite;
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+    }
+}
 
 @theme {
     --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
@@ -26,6 +61,7 @@
     --color-harvest: #f4c95d;
     --color-success: #166534;
     --color-warning: #92400e;
+    --color-warning-soft: #fffbeb;
     --color-danger: #b42318;
     --color-ai: #4338ca;
     --color-estimate: #2563eb;
@@ -60,6 +96,24 @@
 @layer base {
     :root {
         color-scheme: light;
+    }
+
+    :root.dark {
+        --color-primary: #a6d089;
+        --color-primary-hover: #badb9d;
+        --color-primary-soft: #253b2c;
+        --color-background: #131c16;
+        --color-surface: #1d2b21;
+        --color-ink: #edf3eb;
+        --color-ink-muted: #b3c1b3;
+        --color-line: #3a4b3d;
+        --color-control-line: #728775;
+        --color-success: #a3d69b;
+        --color-warning: #f4c983;
+        --color-warning-soft: #3a2d1d;
+        --color-danger: #ffaba5;
+        --color-estimate: #c2b5ff;
+        --color-accent-foreground: #152419;
     }
 
     body {

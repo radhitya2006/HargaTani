@@ -40,3 +40,9 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+/.impeccable/
+/assets/plates/
+/scrollcraft/
+/public/brand/*.json
+/public/images/remake/*.json
+/output/playwright/

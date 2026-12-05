@@ -1,0 +1,30 @@
+[
+    {
+        "slot": 1,
+        "name": "Bunga Makayla Nasywanaya",
+        "nim": "2505551002",
+        "role": "Frontend + UI",
+        "photo_path": "bundled:member-1.jpg"
+    },
+    {
+        "slot": 2,
+        "name": "I Komang Radhitya Putra Priyasa",
+        "nim": "2505551061",
+        "role": "Backend",
+        "photo_path": "bundled:member-2.jpg"
+    },
+    {
+        "slot": 3,
+        "name": "Dhika Pradana",
+        "nim": "2505551054",
+        "role": "Frontend + UI",
+        "photo_path": "bundled:member-3.jpg"
+    },
+    {
+        "slot": 4,
+        "name": "Wayan Eka Putra Suradnyana",
+        "nim": "2505551008",
+        "role": "Backend",
+        "photo_path": "bundled:member-4.jpg"
+    }
+]
