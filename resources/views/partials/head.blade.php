@@ -1,11 +1,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="light dark" />
 
 <title>
     {{ filled($title ?? null) ? $title.' - '.config('app.name', 'Laravel') : config('app.name', 'Laravel') }}
 </title>
 
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{{ asset('brand/remake-icon.png') }}" type="image/png">
+<link rel="apple-touch-icon" href="{{ asset('brand/remake-icon.png') }}">
 
+@fluxAppearance
 @vite(['resources/css/app.css', 'resources/js/app.js'])

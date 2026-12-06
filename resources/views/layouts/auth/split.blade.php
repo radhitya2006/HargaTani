@@ -1,4 +1,4 @@
-@props(['title', 'heading', 'description'])
+@props(['title' => null, 'heading' => null, 'description' => null])
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -8,12 +8,26 @@
     <body class="ht-auth">
         <x-skip-link />
 
-        <div class="ht-auth-story">
-            <x-landing-brand />
+        <div class="auth-landscape" aria-hidden="true">
+            <img class="ht-auth-photo" src="{{ asset('images/remake/auth.webp') }}" width="1122" height="1402" alt="">
+        </div>
 
+        <header class="auth-topbar">
+            <a class="auth-brand" href="{{ route('home') }}" aria-label="HargaTani, beranda">
+                <img src="{{ asset('brand/remake-logo.png') }}" alt="HargaTani" width="2172" height="724">
+            </a>
+            <div class="auth-toolbar ht-glass">
+                <a href="{{ route('home') }}" class="ht-auth-back" aria-label="Kembali ke beranda">
+                    <flux:icon.arrow-left class="size-4" />
+                    <span>Kembali ke beranda</span>
+                </a>
+                <x-theme-toggle compact />
+            </div>
+        </header>
+
+        <div class="ht-auth-story">
             <div class="ht-auth-story-copy">
-                <span class="ht-brand-icon ht-auth-emblem" aria-hidden="true"><i></i></span>
-                <p class="ht-auth-tagline">Langkah baik,<br>dimulai dari sini.</p>
+                <p class="ht-auth-tagline">Dari tanah Bali,<br><em>untuk hari esok.</em></p>
                 <p class="ht-auth-story-description">
                     Kenali harga, temukan peluang, dan bangun hubungan yang lebih dekat dengan hasil panen lokal.
                 </p>
@@ -21,25 +35,24 @@
         </div>
 
         <main id="main-content" tabindex="-1" class="ht-auth-main">
-            <a href="{{ route('home') }}" class="ht-auth-back">
-                <flux:icon.arrow-left class="size-4" />
-                Kembali ke beranda
-            </a>
-
-            <div class="ht-auth-content">
-                <header class="ht-auth-heading">
-                    <p>HargaTani · Akun Anda</p>
-                    <h1>{{ $heading }}</h1>
-                    <div>{{ $description }}</div>
-                </header>
-
-                <x-auth-session-status :status="session('status')" />
+            <div class="ht-auth-content ht-glass">
+                @if ($heading)
+                    <header class="ht-auth-heading">
+                        <h1>{{ $heading }}</h1>
+                        <div>{{ $description }}</div>
+                    </header>
+                    <x-auth-session-status :status="session('status')" />
+                    @error('google')<p class="auth-info auth-info-error" role="alert">{{ $message }}</p>@enderror
+                @endif
 
                 {{ $slot }}
 
-                <div class="ht-auth-switch">{{ $switch }}</div>
+                @isset($switch)
+                    <div class="ht-auth-switch">{{ $switch }}</div>
+                @endisset
             </div>
         </main>
+
 
         @fluxScripts
     </body>
